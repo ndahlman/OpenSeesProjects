@@ -1,0 +1,173 @@
+{
+    "cross_sections": {
+        "1": {
+            "cross_section_type": "Elastic",
+            "material_number": 1,
+            "section_number": 1,
+            "area": 0.01,
+            "Jxx": 0.1,
+            "Iz": 0.1,
+            "Iy": 0.1
+        }
+    },
+    "materials": {
+        "1": {
+            "material_number": 1,
+            "E_modulus": 200000000000,
+            "G_modulus": 80000000000,
+            "density": 7850
+        }
+    },
+    "nodes": [
+        {
+            "node_number": 1,
+            "x_coordinate": 0.0,
+            "y_coordinate": 0.0,
+            "z_coordinate": 0.0
+        },
+        {
+            "node_number": 2,
+            "x_coordinate": 0.0,
+            "y_coordinate": 0.0,
+            "z_coordinate": 1.0
+        },
+        {
+            "node_number": 3,
+            "x_coordinate": 0.0,
+            "y_coordinate": 0.0,
+            "z_coordinate": 2.0
+        },
+        {
+            "node_number": 4,
+            "x_coordinate": 0.0,
+            "y_coordinate": 0.0,
+            "z_coordinate": 3.0
+        },
+        {
+            "node_number": 5,
+            "x_coordinate": 0.0,
+            "y_coordinate": 0.0,
+            "z_coordinate": 4.0
+        },
+        {
+            "node_number": 6,
+            "x_coordinate": 0.0,
+            "y_coordinate": 0.0,
+            "z_coordinate": 5.0
+        }
+    ],
+    "nodal_supports": [
+        {
+            "node_number": 1,
+            "ux": 1,
+            "uy": 1,
+            "uz": 1,
+            "rx": 1,
+            "ry": 1,
+            "rz": 1
+        }
+    ],
+    "frame_elements": [
+        {
+            "element_type": "elasticBeamColumn",
+            "geometric_transformation_type": "Linear",
+            "element_number": 1,
+            "start_node_number": 1,
+            "end_node_number": 2,
+            "cross_section_number": 1
+        },
+        {
+            "element_type": "elasticBeamColumn",
+            "geometric_transformation_type": "Linear",
+            "element_number": 2,
+            "start_node_number": 2,
+            "end_node_number": 3,
+            "cross_section_number": 1
+        },
+        {
+            "element_type": "elasticBeamColumn",
+            "geometric_transformation_type": "Linear",
+            "element_number": 3,
+            "start_node_number": 3,
+            "end_node_number": 4,
+            "cross_section_number": 1
+        },
+        {
+            "element_type": "elasticBeamColumn",
+            "geometric_transformation_type": "Linear",
+            "element_number": 4,
+            "start_node_number": 4,
+            "end_node_number": 5,
+            "cross_section_number": 1
+        },
+        {
+            "element_type": "elasticBeamColumn",
+            "geometric_transformation_type": "Linear",
+            "element_number": 5,
+            "start_node_number": 5,
+            "end_node_number": 6,
+            "cross_section_number": 1
+        }
+    ],
+    "load_cases": [
+        {
+            "load_case_number": 1,
+            "description": "Load case 1",
+            "include_self_weight": true,
+            "nodal_loads": [
+                {
+                    "node_number": 2,
+                    "Fx": 0.0,
+                    "Fy": 1000.0,
+                    "Fz": 1000.0,
+                    "Mx": 0.0,
+                    "My": 0.0,
+                    "Mz": 0.0
+                },
+                {
+                    "node_number": 3,
+                    "Fx": 0.0,
+                    "Fy": 2000.0,
+                    "Fz": 0.0,
+                    "Mx": 0.0,
+                    "My": 0.0,
+                    "Mz": 0.0
+                },
+                {
+                    "node_number": 4,
+                    "Fx": 0.0,
+                    "Fy": 3000.0,
+                    "Fz": 0.0,
+                    "Mx": 0.0,
+                    "My": 0.0,
+                    "Mz": 0.0
+                },
+                {
+                    "node_number": 5,
+                    "Fx": 0.0,
+                    "Fy": 4000.0,
+                    "Fz": 0.0,
+                    "Mx": 0.0,
+                    "My": 0.0,
+                    "Mz": 0.0
+                }
+            ]
+        },
+        {
+            "load_case_number": 2,
+            "description": "Load case 2",
+            "include_self_weight": false,
+            "nodal_loads": [
+                {
+                    "node_number": 6,
+                    "Fx": 10000.0,
+                    "Fy": 0.0,
+                    "Fz": 0.0,
+                    "Mx": 0.0,
+                    "My": 0.0,
+                    "Mz": 0.0
+                }
+            ]
+        }
+    ]
+}
