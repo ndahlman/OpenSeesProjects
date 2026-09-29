@@ -21,92 +21,92 @@
     "nodes": [
         {
             "node_number": 1,
-            "x_coordinate": 10.0,
+            "x_coordinate": 7.0,
             "y_coordinate": 0.0,
             "z_coordinate": 0.0
         },
         {
             "node_number": 2,
-            "x_coordinate": -4.999999999999998,
-            "y_coordinate": 8.660254037844387,
+            "x_coordinate": -3.4999999999999987,
+            "y_coordinate": 6.062177826491071,
             "z_coordinate": 0.0
         },
         {
             "node_number": 3,
-            "x_coordinate": -5.000000000000004,
-            "y_coordinate": -8.660254037844384,
+            "x_coordinate": -3.500000000000003,
+            "y_coordinate": -6.062177826491069,
             "z_coordinate": 0.0
         },
         {
             "node_number": 4,
-            "x_coordinate": 9.0,
+            "x_coordinate": 6.6,
             "y_coordinate": 0.0,
             "z_coordinate": 3.0
         },
         {
             "node_number": 5,
-            "x_coordinate": -4.499999999999998,
-            "y_coordinate": 7.794228634059948,
+            "x_coordinate": -3.299999999999999,
+            "y_coordinate": 5.715767664977295,
             "z_coordinate": 3.0
         },
         {
             "node_number": 6,
-            "x_coordinate": -4.5000000000000036,
-            "y_coordinate": -7.794228634059945,
+            "x_coordinate": -3.300000000000003,
+            "y_coordinate": -5.715767664977293,
             "z_coordinate": 3.0
         },
         {
             "node_number": 7,
-            "x_coordinate": 8.0,
+            "x_coordinate": 6.2,
             "y_coordinate": 0.0,
             "z_coordinate": 6.0
         },
         {
             "node_number": 8,
-            "x_coordinate": -3.9999999999999987,
-            "y_coordinate": 6.92820323027551,
+            "x_coordinate": -3.099999999999999,
+            "y_coordinate": 5.36935750346352,
             "z_coordinate": 6.0
         },
         {
             "node_number": 9,
-            "x_coordinate": -4.0000000000000036,
-            "y_coordinate": -6.928203230275507,
+            "x_coordinate": -3.1000000000000028,
+            "y_coordinate": -5.369357503463518,
             "z_coordinate": 6.0
         },
         {
             "node_number": 10,
-            "x_coordinate": 7.0,
+            "x_coordinate": 5.8,
             "y_coordinate": 0.0,
             "z_coordinate": 9.0
         },
         {
             "node_number": 11,
-            "x_coordinate": -3.4999999999999987,
-            "y_coordinate": 6.062177826491071,
+            "x_coordinate": -2.899999999999999,
+            "y_coordinate": 5.022947341949744,
             "z_coordinate": 9.0
         },
         {
             "node_number": 12,
-            "x_coordinate": -3.500000000000003,
-            "y_coordinate": -6.062177826491069,
+            "x_coordinate": -2.9000000000000026,
+            "y_coordinate": -5.022947341949743,
             "z_coordinate": 9.0
         },
         {
             "node_number": 13,
-            "x_coordinate": 6.0,
+            "x_coordinate": 5.4,
             "y_coordinate": 0.0,
             "z_coordinate": 12.0
         },
         {
             "node_number": 14,
-            "x_coordinate": -2.999999999999999,
-            "y_coordinate": 5.196152422706632,
+            "x_coordinate": -2.6999999999999993,
+            "y_coordinate": 4.676537180435969,
             "z_coordinate": 12.0
         },
         {
             "node_number": 15,
-            "x_coordinate": -3.0000000000000027,
-            "y_coordinate": -5.19615242270663,
+            "x_coordinate": -2.7000000000000024,
+            "y_coordinate": -4.676537180435967,
             "z_coordinate": 12.0
         },
         {

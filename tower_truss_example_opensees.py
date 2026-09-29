@@ -6,7 +6,7 @@
 number_of_legs = 3
 number_of_divisions = 5
 total_height = 15.0  # Total height of the tower in meters
-width_at_base = 10.0  # Width of the tower at the base in meters
+width_at_base = 7.0  # Width of the tower at the base in meters
 width_at_top = 5.0  # Width of the tower at the top in meters   
 
 # Same cross-sectional properties for all truss members
