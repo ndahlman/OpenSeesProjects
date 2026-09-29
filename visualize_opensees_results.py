@@ -31,6 +31,7 @@ def plot_load_case(axis, load_case_name: str, load_case: dict) -> None:
 		picker=True,
 		label="Nodes",
 	)
+	element_lines = []
 	hover_label = axis.text(
 		0, 0, 0, "", visible=False,
 		bbox={"boxstyle": "round,pad=0.3", "fc": "white", "alpha": 0.9},
@@ -42,21 +43,31 @@ def plot_load_case(axis, load_case_name: str, load_case: dict) -> None:
 			return
 
 		contains, details = node_scatter.contains(event)
-		if not contains:
-			hover_label.set_visible(False)
+		if contains:
+			node_index = details["ind"][0]
+			node_id = node_ids[node_index]
+			x_coordinate, y_coordinate, z_coordinate = node_coordinates[node_index]
+			hover_label.set_text(
+				f"Node {node_id}\n"
+				f"x={x_coordinate:.6g}, y={y_coordinate:.6g}, z={z_coordinate:.6g}"
+			)
+			hover_label.set_position((x_coordinate, y_coordinate))
+			hover_label.set_3d_properties(z_coordinate, zdir="x")
+			hover_label.set_visible(True)
 			axis.figure.canvas.draw_idle()
 			return
 
-		node_index = details["ind"][0]
-		node_id = node_ids[node_index]
-		x_coordinate, y_coordinate, z_coordinate = node_coordinates[node_index]
-		hover_label.set_text(
-			f"Node {node_id}\n"
-			f"x={x_coordinate:.6g}, y={y_coordinate:.6g}, z={z_coordinate:.6g}"
-		)
-		hover_label.set_position((x_coordinate, y_coordinate))
-		hover_label.set_3d_properties(z_coordinate, zdir="x")
-		hover_label.set_visible(True)
+		for element_id, line, midpoint in element_lines:
+			contains, _ = line.contains(event)
+			if contains:
+				hover_label.set_text(f"Element {element_id}")
+				hover_label.set_position((midpoint[0], midpoint[1]))
+				hover_label.set_3d_properties(midpoint[2], zdir="x")
+				hover_label.set_visible(True)
+				axis.figure.canvas.draw_idle()
+				return
+
+		hover_label.set_visible(False)
 		axis.figure.canvas.draw_idle()
 
 	axis.figure.canvas.mpl_connect("motion_notify_event", show_node_coordinates)
@@ -66,19 +77,21 @@ def plot_load_case(axis, load_case_name: str, load_case: dict) -> None:
 		start_node, end_node = element["nodes"]
 		start = coordinates[int(start_node)]
 		end = coordinates[int(end_node)]
-		axis.plot(
+		line = axis.plot(
 			[start[0], end[0]],
 			[start[1], end[1]],
 			[start[2], end[2]],
 			color="tab:gray",
 			linewidth=2,
-		)
+			picker=5,
+		)[0]
 
 		midpoint = [(start[index] + end[index]) / 2 for index in range(3)]
-		axis.text(
-			midpoint[0], midpoint[1], midpoint[2], f"e{element_id}",
-			color="tab:red", fontsize=8,
-		)
+		element_lines.append((element_id, line, midpoint))
+		#axis.text(
+		#	midpoint[0], midpoint[1], midpoint[2], f"e{element_id}",
+		#	color="tab:red", fontsize=8,
+		#)
 
 	axis.set_title(load_case_name)
 	axis.set_xlabel("X")
