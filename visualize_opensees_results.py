@@ -12,7 +12,26 @@ def load_results(path: Path) -> dict:
 		return json.load(json_file)
 
 
-def plot_load_case(axis, load_case_name: str, load_case: dict) -> None:
+def load_support_conditions(path: Path | None) -> dict[int, tuple[str, ...]]:
+	if path is None:
+		return {}
+
+	input_data = load_results(path)
+	dof_names = ("ux", "uy", "uz", "rx", "ry", "rz")
+	return {
+		support["node_number"]: tuple(
+			dof_name for dof_name in dof_names if support.get(dof_name, 0)
+		)
+		for support in input_data.get("nodal_supports", [])
+	}
+
+
+def plot_load_case(
+	axis,
+	load_case_name: str,
+	load_case: dict,
+	support_conditions: dict[int, tuple[str, ...]],
+) -> None:
 	nodes = load_case["nodes"]
 	coordinates = {
 		int(node_id): node_data["coordinates"]
@@ -31,6 +50,36 @@ def plot_load_case(axis, load_case_name: str, load_case: dict) -> None:
 		picker=True,
 		label="Nodes",
 	)
+	labeled_conditions = set()
+	for node_id, restrained_dofs in support_conditions.items():
+		if node_id not in coordinates or not restrained_dofs:
+			continue
+
+		x_coordinate, y_coordinate, z_coordinate = coordinates[node_id]
+		is_fixed = len(restrained_dofs) == 6
+		condition_label = (
+			"Fixed support (ux, uy, uz, rx, ry, rz)"
+			if is_fixed
+			else f"Restrained: {', '.join(restrained_dofs)}"
+		)
+		axis.scatter(
+			[x_coordinate],
+			[y_coordinate],
+			[z_coordinate],
+			marker="s" if is_fixed else "^",
+			color="tab:orange",
+			edgecolors="black",
+			linewidths=1.2,
+			s=120,
+			depthshade=False,
+			label=(
+				condition_label
+				if restrained_dofs not in labeled_conditions
+				else "_nolegend_"
+			),
+		)
+		labeled_conditions.add(restrained_dofs)
+
 	element_lines = []
 	hover_label = axis.text(
 		0, 0, 0, "", visible=False,
@@ -101,15 +150,23 @@ def plot_load_case(axis, load_case_name: str, load_case: dict) -> None:
 	axis.legend(loc="best")
 
 
-def visualize_results(path: Path) -> None:
+def visualize_results(path: Path, input_path: Path | None = None) -> None:
 	path = path.resolve()
+	if input_path is None and "_output" in path.stem:
+		candidate = path.with_name(path.stem.replace("_output", "_input") + path.suffix)
+		if candidate.exists():
+			input_path = candidate
+	if input_path is not None:
+		input_path = input_path.resolve()
+	support_conditions = load_support_conditions(input_path)
+
 	results = load_results(path)
 	load_cases = list(results.items())
 	figure = plt.figure(figsize=(7 * len(load_cases), 6))
 
 	for index, (load_case_name, load_case) in enumerate(load_cases, start=1):
 		axis = figure.add_subplot(1, len(load_cases), index, projection="3d")
-		plot_load_case(axis, load_case_name, load_case)
+		plot_load_case(axis, load_case_name, load_case, support_conditions)
 
 	figure.suptitle(f"OpenSees results: {path.name}")
 	figure.tight_layout()
@@ -127,8 +184,13 @@ def main() -> None:
 		default=Path(__file__).with_name("tower_truss_example_opensees_output.json"),
 		help="Path to the OpenSees output JSON file.",
 	)
+	parser.add_argument(
+		"--input-file",
+		type=Path,
+		help="Path to the OpenSees input JSON file containing nodal supports.",
+	)
 	args = parser.parse_args()
-	visualize_results(args.results_file)
+	visualize_results(args.results_file, args.input_file)
 
 
 if __name__ == "__main__":
