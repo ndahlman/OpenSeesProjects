@@ -51,6 +51,7 @@ def plot_load_case(
 		label="Nodes",
 	)
 	labeled_conditions = set()
+	support_markers = []
 	for node_id, restrained_dofs in support_conditions.items():
 		if node_id not in coordinates or not restrained_dofs:
 			continue
@@ -62,7 +63,7 @@ def plot_load_case(
 			if is_fixed
 			else f"Restrained: {', '.join(restrained_dofs)}"
 		)
-		axis.scatter(
+		support_marker = axis.scatter(
 			[x_coordinate],
 			[y_coordinate],
 			[z_coordinate],
@@ -72,12 +73,14 @@ def plot_load_case(
 			linewidths=1.2,
 			s=120,
 			depthshade=False,
+			picker=True,
 			label=(
 				condition_label
 				if restrained_dofs not in labeled_conditions
 				else "_nolegend_"
 			),
 		)
+		support_markers.append((support_marker, node_id))
 		labeled_conditions.add(restrained_dofs)
 
 	element_lines = []
@@ -89,6 +92,32 @@ def plot_load_case(
 	def show_node_coordinates(event) -> None:
 		if event.inaxes is not axis:
 			hover_label.set_visible(False)
+			return
+
+		for support_marker, node_id in support_markers:
+			contains, _ = support_marker.contains(event)
+			if not contains:
+				continue
+
+			x_coordinate, y_coordinate, z_coordinate = coordinates[node_id]
+			reaction = nodes[str(node_id)].get("reaction", [])
+			reaction_text = ""
+			if len(reaction) >= 6:
+				reaction_text = (
+					f"\nReaction force (N): Fx={reaction[0]:.6g}, "
+					f"Fy={reaction[1]:.6g}, Fz={reaction[2]:.6g}"
+					f"\nReaction moment (N m): Mx={reaction[3]:.6g}, "
+					f"My={reaction[4]:.6g}, Mz={reaction[5]:.6g}"
+				)
+			hover_label.set_text(
+				f"Node {node_id} support\n"
+				f"x={x_coordinate:.6g}, y={y_coordinate:.6g}, z={z_coordinate:.6g}"
+				f"{reaction_text}"
+			)
+			hover_label.set_position((x_coordinate, y_coordinate))
+			hover_label.set_3d_properties(z_coordinate, zdir="x")
+			hover_label.set_visible(True)
+			axis.figure.canvas.draw_idle()
 			return
 
 		contains, details = node_scatter.contains(event)
