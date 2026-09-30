@@ -124,8 +124,8 @@ def create_tower_truss_input():
 				"ux": 1,
 				"uy": 1,
 				"uz": 1,
-				"rx": 1,
-				"ry": 1,
+				"rx": 0,
+				"ry": 0,
 				"rz": 1,
 			}
 			for node_number in node_numbers_by_level[0]
