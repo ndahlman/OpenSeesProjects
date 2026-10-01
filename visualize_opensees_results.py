@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import math
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -37,11 +38,23 @@ def load_support_conditions(path: Path | None) -> dict[int, tuple[str, ...]]:
 	}
 
 
+def load_nodal_loads(path: Path | None, load_case_name: str) -> list[dict]:
+	if path is None:
+		return []
+
+	input_data = load_results(path)
+	for load_case in input_data.get("load_cases", []):
+		if load_case.get("description") == load_case_name:
+			return load_case.get("nodal_loads", [])
+	return []
+
+
 def plot_load_case(
 	axis,
 	load_case_name: str,
 	load_case: dict,
 	support_conditions: dict[int, tuple[str, ...]],
+	nodal_loads: list[dict] | None = None,
 ) -> None:
 	nodes = load_case["nodes"]
 	coordinates = {
@@ -94,6 +107,58 @@ def plot_load_case(
 		support_markers.append((support_marker, node_id))
 		labeled_conditions.add(restrained_dofs)
 
+	load_vectors = []
+	load_definitions = (
+		("Force", ("Fx", "Fy", "Fz"), "N", "tab:orange"),
+		("Moment", ("Mx", "My", "Mz"), "N m", "tab:purple"),
+	)
+	load_magnitudes = {
+		load_type: [
+			math.sqrt(sum(load.get(component, 0) ** 2 for component in components))
+			for load in nodal_loads or []
+			if int(load["node_number"]) in coordinates
+		]
+		for load_type, components, _, _ in load_definitions
+	}
+	model_extent = max(
+		max(point[index] for point in node_coordinates)
+		- min(point[index] for point in node_coordinates)
+		for index in range(3)
+	)
+	max_vector_length = model_extent * 0.12
+	labeled_load_types = set()
+	for load in nodal_loads or []:
+		node_id = int(load["node_number"])
+		if node_id not in coordinates:
+			continue
+
+		for load_type, components, units, color in load_definitions:
+			component_values = [load.get(component, 0) for component in components]
+			magnitude = math.sqrt(sum(value ** 2 for value in component_values))
+			if magnitude == 0:
+				continue
+
+			max_magnitude = max(load_magnitudes[load_type], default=magnitude)
+			vector_length = max_vector_length * magnitude / max_magnitude
+			vector = axis.quiver(
+				*coordinates[node_id],
+				*(value / magnitude for value in component_values),
+				length=vector_length,
+				arrow_length_ratio=0.2,
+				color=color,
+				linewidth=2,
+				label=(
+					f"Nodal {load_type.lower()}"
+					if load_type not in labeled_load_types
+					else "_nolegend_"
+				),
+			)
+			vector.set_picker(5)
+			labeled_load_types.add(load_type)
+			load_vectors.append(
+				(vector, node_id, load_type, components, component_values, magnitude, units)
+			)
+
 	element_lines = []
 	hover_label = axis.text(
 		0, 0, 0, "", visible=False,
@@ -119,6 +184,26 @@ def plot_load_case(
 	def show_node_coordinates(event) -> None:
 		if event.inaxes is not axis:
 			hover_label.set_visible(False)
+			return
+
+		for vector, node_id, load_type, components, values, magnitude, units in load_vectors:
+			contains, _ = vector.contains(event)
+			if not contains:
+				continue
+
+			x_coordinate, y_coordinate, z_coordinate = coordinates[node_id]
+			component_text = ", ".join(
+				f"{name}={value:.6g}"
+				for name, value in zip(components, values)
+			)
+			hover_label.set_text(
+				f"Node {node_id} {load_type.lower()} load\n"
+				f"Magnitude: {magnitude:.6g} {units}\n{component_text}"
+			)
+			hover_label.set_position((x_coordinate, y_coordinate))
+			hover_label.set_3d_properties(z_coordinate, zdir="x")
+			hover_label.set_visible(True)
+			axis.figure.canvas.draw_idle()
 			return
 
 		for support_marker, node_id in support_markers:
@@ -258,7 +343,13 @@ def visualize_results(path: Path, input_path: Path | None = None) -> None:
 
 	for index, (load_case_name, load_case) in enumerate(load_cases, start=1):
 		axis = figure.add_subplot(1, len(load_cases), index, projection="3d")
-		plot_load_case(axis, load_case_name, load_case, support_conditions)
+		plot_load_case(
+			axis,
+			load_case_name,
+			load_case,
+			support_conditions,
+			load_nodal_loads(input_path, load_case_name),
+		)
 
 	figure.suptitle(f"OpenSees results: {path.name}")
 	figure.tight_layout()
