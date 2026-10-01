@@ -148,7 +148,7 @@ def cross_product(vector1: List[float], vector2: List[float]) -> List[float]:
 
 
 def create_self_weight_elements(opensees_locally_input_dict):
-    gravity_constant = 9.81  # m/s^2
+    gravity_constant = -9.81  # m/s^2
     for element in opensees_locally_input_dict["frame_elements"]:
         start_node_number = element["start_node_number"]
         end_node_number = element["end_node_number"]
