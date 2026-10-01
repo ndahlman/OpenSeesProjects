@@ -12,6 +12,17 @@ def load_results(path: Path) -> dict:
 		return json.load(json_file)
 
 
+def representative_element_forces(forces: list[float]) -> dict[str, float] | None:
+	if len(forces) < 12:
+		return None
+
+	force_names = ("N", "V1", "V2", "M1", "M2", "M3")
+	return {
+		name: (forces[index] - forces[index + 6]) / 2
+		for index, name in enumerate(force_names)
+	}
+
+
 def load_support_conditions(path: Path | None) -> dict[int, tuple[str, ...]]:
 	if path is None:
 		return {}
@@ -154,10 +165,10 @@ def plot_load_case(
 			axis.figure.canvas.draw_idle()
 			return
 
-		for element_id, line, midpoint in element_lines:
+		for element_id, line, midpoint, force_text in element_lines:
 			contains, _ = line.contains(event)
 			if contains:
-				hover_label.set_text(f"Element {element_id}")
+				hover_label.set_text(f"Element {element_id}{force_text}")
 				hover_label.set_position((midpoint[0], midpoint[1]))
 				hover_label.set_3d_properties(midpoint[2], zdir="x")
 				hover_label.set_visible(True)
@@ -184,7 +195,14 @@ def plot_load_case(
 		)[0]
 
 		midpoint = [(start[index] + end[index]) / 2 for index in range(3)]
-		element_lines.append((element_id, line, midpoint))
+		representative_forces = representative_element_forces(element.get("forces", []))
+		force_text = ""
+		if representative_forces is not None:
+			force_text = "\nInternal forces: " + ", ".join(
+				f"{name}={value:.6g}"
+				for name, value in representative_forces.items()
+			)
+		element_lines.append((element_id, line, midpoint, force_text))
 		#axis.text(
 		#	midpoint[0], midpoint[1], midpoint[2], f"e{element_id}",
 		#	color="tab:red", fontsize=8,
