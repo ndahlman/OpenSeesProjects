@@ -89,6 +89,22 @@ def plot_load_case(
 		bbox={"boxstyle": "round,pad=0.3", "fc": "white", "alpha": 0.9},
 	)
 
+	def node_motion_text(node_id: int) -> str:
+		displacement = nodes[str(node_id)].get("displacement", [])
+		translation_text = ""
+		rotation_text = ""
+		if len(displacement) >= 3:
+			translation_text = (
+				f"\nDisplacement: ux={displacement[0]:.6g}, "
+				f"uy={displacement[1]:.6g}, uz={displacement[2]:.6g}"
+			)
+		if len(displacement) >= 6:
+			rotation_text = (
+				f"\nRotation: rx={displacement[3]:.6g}, "
+				f"ry={displacement[4]:.6g}, rz={displacement[5]:.6g}"
+			)
+		return f"{translation_text}{rotation_text}"
+
 	def show_node_coordinates(event) -> None:
 		if event.inaxes is not axis:
 			hover_label.set_visible(False)
@@ -100,6 +116,7 @@ def plot_load_case(
 				continue
 
 			x_coordinate, y_coordinate, z_coordinate = coordinates[node_id]
+			node_motion = node_motion_text(node_id)
 			reaction = nodes[str(node_id)].get("reaction", [])
 			reaction_text = ""
 			if len(reaction) >= 6:
@@ -112,6 +129,7 @@ def plot_load_case(
 			hover_label.set_text(
 				f"Node {node_id} support\n"
 				f"x={x_coordinate:.6g}, y={y_coordinate:.6g}, z={z_coordinate:.6g}"
+				f"{node_motion}"
 				f"{reaction_text}"
 			)
 			hover_label.set_position((x_coordinate, y_coordinate))
@@ -128,6 +146,7 @@ def plot_load_case(
 			hover_label.set_text(
 				f"Node {node_id}\n"
 				f"x={x_coordinate:.6g}, y={y_coordinate:.6g}, z={z_coordinate:.6g}"
+				f"{node_motion_text(node_id)}"
 			)
 			hover_label.set_position((x_coordinate, y_coordinate))
 			hover_label.set_3d_properties(z_coordinate, zdir="x")
