@@ -209,11 +209,37 @@ def plot_load_case(
 		#)
 
 	axis.set_title(load_case_name)
-	axis.set_xlabel("X")
-	axis.set_ylabel("Y")
-	axis.set_zlabel("Z")
+	axis.grid(False)
+	axis.set_axis_off()
 	axis.set_box_aspect((1, 1, 1))
 	axis.legend(loc="best")
+
+	model_extent = max(
+		max(point[index] for point in node_coordinates)
+		- min(point[index] for point in node_coordinates)
+		for index in range(3)
+	)
+	vector_length = model_extent * 0.1
+	for direction, color, label in (
+		((1, 0, 0), "tab:red", "X"),
+		((0, 1, 0), "tab:green", "Y"),
+		((0, 0, 1), "tab:blue", "Z"),
+	):
+		axis.quiver(
+			0, 0, 0,
+			*direction,
+			length=vector_length,
+			arrow_length_ratio=0.2,
+			color=color,
+			linewidth=1.5,
+		)
+		axis.text(
+			direction[0] * vector_length,
+			direction[1] * vector_length,
+			direction[2] * vector_length,
+			label,
+			color=color,
+		)
 
 
 def visualize_results(path: Path, input_path: Path | None = None) -> None:
