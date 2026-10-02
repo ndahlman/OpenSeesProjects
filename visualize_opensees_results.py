@@ -3,9 +3,11 @@
 import argparse
 import json
 import math
+from collections.abc import Callable
 from pathlib import Path
 
 import matplotlib.pyplot as plt
+from matplotlib.widgets import Button
 
 
 def load_results(path: Path) -> dict:
@@ -55,7 +57,7 @@ def plot_load_case(
 	load_case: dict,
 	support_conditions: dict[int, tuple[str, ...]],
 	nodal_loads: list[dict] | None = None,
-) -> None:
+) -> Callable[[bool], None]:
 	nodes = load_case["nodes"]
 	coordinates = {
 		int(node_id): node_data["coordinates"]
@@ -265,7 +267,39 @@ def plot_load_case(
 
 	axis.figure.canvas.mpl_connect("motion_notify_event", show_node_coordinates)
 
+	model_extent = max(
+		max(point[index] for point in node_coordinates)
+		- min(point[index] for point in node_coordinates)
+		for index in range(3)
+	)
+	nodal_displacements = {
+		node_id: nodes[str(node_id)].get("displacement", [])[:3]
+		for node_id in node_ids
+	}
+	max_displacement = max(
+		(
+			math.sqrt(sum(component ** 2 for component in displacement))
+			for displacement in nodal_displacements.values()
+		),
+		default=0,
+	)
+	deformation_scale = model_extent * 0.1 / max_displacement if max_displacement else 0
+	deformed_coordinates = {
+		node_id: [
+			coordinate[index]
+			+ deformation_scale
+			* (
+				nodal_displacements[node_id][index]
+				if len(nodal_displacements[node_id]) > index
+				else 0
+			)
+			for index in range(3)
+		]
+		for node_id, coordinate in coordinates.items()
+	}
+	deformation_scale_label = f"{deformation_scale:.3g}x"
 	elements = load_case["elements"]
+	deformed_element_lines = []
 	for element_id, element in elements.items():
 		start_node, end_node = element["nodes"]
 		start = coordinates[int(start_node)]
@@ -278,6 +312,21 @@ def plot_load_case(
 			linewidth=2,
 			picker=5,
 		)[0]
+		deformed_start = deformed_coordinates[int(start_node)]
+		deformed_end = deformed_coordinates[int(end_node)]
+		deformed_line = axis.plot(
+			[deformed_start[0], deformed_end[0]],
+			[deformed_start[1], deformed_end[1]],
+			[deformed_start[2], deformed_end[2]],
+			color="tab:red",
+			linestyle="--",
+			linewidth=2,
+			label=f"Deformed members ({deformation_scale_label})"
+			if not deformed_element_lines
+			else "_nolegend_",
+			visible=False,
+		)[0]
+		deformed_element_lines.append(deformed_line)
 
 		midpoint = [(start[index] + end[index]) / 2 for index in range(3)]
 		representative_forces = representative_element_forces(element.get("forces", []))
@@ -293,17 +342,25 @@ def plot_load_case(
 		#	color="tab:red", fontsize=8,
 		#)
 
+	deformed_node_scatter = axis.scatter(
+		[deformed_coordinates[node_id][0] for node_id in node_ids],
+		[deformed_coordinates[node_id][1] for node_id in node_ids],
+		[deformed_coordinates[node_id][2] for node_id in node_ids],
+		color="tab:red",
+		edgecolors="black",
+		linewidths=0.5,
+		s=30,
+		depthshade=False,
+		label=f"Deformed nodes ({deformation_scale_label})",
+		visible=False,
+	)
+
 	axis.set_title(load_case_name)
 	axis.grid(False)
 	axis.set_axis_off()
 	axis.set_box_aspect((1, 1, 1))
 	axis.legend(loc="best")
 
-	model_extent = max(
-		max(point[index] for point in node_coordinates)
-		- min(point[index] for point in node_coordinates)
-		for index in range(3)
-	)
 	vector_length = model_extent * 0.1
 	for direction, color, label in (
 		((1, 0, 0), "tab:red", "X"),
@@ -326,6 +383,13 @@ def plot_load_case(
 			color=color,
 		)
 
+	def set_deformed_visible(visible: bool) -> None:
+		deformed_node_scatter.set_visible(visible)
+		for deformed_line in deformed_element_lines:
+			deformed_line.set_visible(visible)
+
+	return set_deformed_visible
+
 
 def visualize_results(path: Path, input_path: Path | None = None) -> None:
 	path = path.resolve()
@@ -340,19 +404,35 @@ def visualize_results(path: Path, input_path: Path | None = None) -> None:
 	results = load_results(path)
 	load_cases = list(results.items())
 	figure = plt.figure(figsize=(7 * len(load_cases), 6))
+	set_deformed_visibility = []
 
 	for index, (load_case_name, load_case) in enumerate(load_cases, start=1):
 		axis = figure.add_subplot(1, len(load_cases), index, projection="3d")
-		plot_load_case(
+		set_deformed_visibility.append(plot_load_case(
 			axis,
 			load_case_name,
 			load_case,
 			support_conditions,
 			load_nodal_loads(input_path, load_case_name),
-		)
+		))
 
 	figure.suptitle(f"OpenSees results: {path.name}")
-	figure.tight_layout()
+	figure.tight_layout(rect=(0, 0.08, 1, 0.95))
+	button_axis = figure.add_axes([0.4, 0.015, 0.2, 0.05])
+	deformation_button = Button(button_axis, "Show deformation", color="lightgray", hovercolor="gray")
+	deformation_visible = False
+
+	def toggle_deformed_shape(_event) -> None:
+		nonlocal deformation_visible
+		deformation_visible = not deformation_visible
+		for set_visible in set_deformed_visibility:
+			set_visible(deformation_visible)
+		deformation_button.label.set_text(
+			"Hide deformation" if deformation_visible else "Show deformation"
+		)
+		figure.canvas.draw_idle()
+
+	deformation_button.on_clicked(toggle_deformed_shape)
 	plt.show()
 
 
