@@ -288,7 +288,7 @@ def run_opensees_locally(input_json_path: str, output_json_path: str):
         element_tags = ops.getEleTags()
         element_results = {}
         for element in element_tags:
-            element_forces = ops.eleForce(element)
+            element_forces = ops.eleResponse(element, 'localForce')
             element_nodes = ops.eleNodes(element)
             element_results[element] = {
                 "forces": round_list(element_forces, 2),

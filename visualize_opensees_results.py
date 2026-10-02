@@ -19,7 +19,7 @@ def representative_element_forces(forces: list[float]) -> dict[str, float] | Non
 
 	force_names = ("N", "V1", "V2", "M1", "M2", "M3")
 	return {
-		name: (forces[index] - forces[index + 6]) / 2
+		name: -1 * (forces[index] - forces[index + 6]) / 2
 		for index, name in enumerate(force_names)
 	}
 
