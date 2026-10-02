@@ -359,7 +359,6 @@ def plot_load_case(
 	axis.grid(False)
 	axis.set_axis_off()
 	axis.set_box_aspect((1, 1, 1))
-	axis.legend(loc="best")
 
 	vector_length = model_extent * 0.1
 	for direction, color, label in (
