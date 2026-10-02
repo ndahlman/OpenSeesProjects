@@ -21,111 +21,57 @@
     "nodes": [
         {
             "node_number": 1,
-            "x_coordinate": 7.0,
+            "x_coordinate": 5.0,
             "y_coordinate": 0.0,
             "z_coordinate": 0.0
         },
         {
             "node_number": 2,
-            "x_coordinate": -3.4999999999999987,
-            "y_coordinate": 6.062177826491071,
+            "x_coordinate": -2.499999999999999,
+            "y_coordinate": 4.330127018922194,
             "z_coordinate": 0.0
         },
         {
             "node_number": 3,
-            "x_coordinate": -3.500000000000003,
-            "y_coordinate": -6.062177826491069,
+            "x_coordinate": -2.500000000000002,
+            "y_coordinate": -4.330127018922192,
             "z_coordinate": 0.0
         },
         {
             "node_number": 4,
-            "x_coordinate": 6.6,
+            "x_coordinate": 5.0,
             "y_coordinate": 0.0,
-            "z_coordinate": 3.0
+            "z_coordinate": 5.0
         },
         {
             "node_number": 5,
-            "x_coordinate": -3.299999999999999,
-            "y_coordinate": 5.715767664977295,
-            "z_coordinate": 3.0
+            "x_coordinate": -2.499999999999999,
+            "y_coordinate": 4.330127018922194,
+            "z_coordinate": 5.0
         },
         {
             "node_number": 6,
-            "x_coordinate": -3.300000000000003,
-            "y_coordinate": -5.715767664977293,
-            "z_coordinate": 3.0
+            "x_coordinate": -2.500000000000002,
+            "y_coordinate": -4.330127018922192,
+            "z_coordinate": 5.0
         },
         {
             "node_number": 7,
-            "x_coordinate": 6.2,
+            "x_coordinate": 5.0,
             "y_coordinate": 0.0,
-            "z_coordinate": 6.0
+            "z_coordinate": 10.0
         },
         {
             "node_number": 8,
-            "x_coordinate": -3.099999999999999,
-            "y_coordinate": 5.36935750346352,
-            "z_coordinate": 6.0
+            "x_coordinate": -2.499999999999999,
+            "y_coordinate": 4.330127018922194,
+            "z_coordinate": 10.0
         },
         {
             "node_number": 9,
-            "x_coordinate": -3.1000000000000028,
-            "y_coordinate": -5.369357503463518,
-            "z_coordinate": 6.0
-        },
-        {
-            "node_number": 10,
-            "x_coordinate": 5.8,
-            "y_coordinate": 0.0,
-            "z_coordinate": 9.0
-        },
-        {
-            "node_number": 11,
-            "x_coordinate": -2.899999999999999,
-            "y_coordinate": 5.022947341949744,
-            "z_coordinate": 9.0
-        },
-        {
-            "node_number": 12,
-            "x_coordinate": -2.9000000000000026,
-            "y_coordinate": -5.022947341949743,
-            "z_coordinate": 9.0
-        },
-        {
-            "node_number": 13,
-            "x_coordinate": 5.4,
-            "y_coordinate": 0.0,
-            "z_coordinate": 12.0
-        },
-        {
-            "node_number": 14,
-            "x_coordinate": -2.6999999999999993,
-            "y_coordinate": 4.676537180435969,
-            "z_coordinate": 12.0
-        },
-        {
-            "node_number": 15,
-            "x_coordinate": -2.7000000000000024,
-            "y_coordinate": -4.676537180435967,
-            "z_coordinate": 12.0
-        },
-        {
-            "node_number": 16,
-            "x_coordinate": 5.0,
-            "y_coordinate": 0.0,
-            "z_coordinate": 15.0
-        },
-        {
-            "node_number": 17,
-            "x_coordinate": -2.499999999999999,
-            "y_coordinate": 4.330127018922194,
-            "z_coordinate": 15.0
-        },
-        {
-            "node_number": 18,
             "x_coordinate": -2.500000000000002,
             "y_coordinate": -4.330127018922192,
-            "z_coordinate": 15.0
+            "z_coordinate": 10.0
         }
     ],
     "nodal_supports": [
@@ -301,261 +247,18 @@
             "start_node_number": 6,
             "end_node_number": 7,
             "cross_section_number": 1
-        },
-        {
-            "element_type": "elasticBeamColumn",
-            "geometric_transformation_type": "Linear",
-            "element_number": 19,
-            "start_node_number": 7,
-            "end_node_number": 10,
-            "cross_section_number": 1
-        },
-        {
-            "element_type": "elasticBeamColumn",
-            "geometric_transformation_type": "Linear",
-            "element_number": 20,
-            "start_node_number": 8,
-            "end_node_number": 11,
-            "cross_section_number": 1
-        },
-        {
-            "element_type": "elasticBeamColumn",
-            "geometric_transformation_type": "Linear",
-            "element_number": 21,
-            "start_node_number": 9,
-            "end_node_number": 12,
-            "cross_section_number": 1
-        },
-        {
-            "element_type": "elasticBeamColumn",
-            "geometric_transformation_type": "Linear",
-            "element_number": 22,
-            "start_node_number": 10,
-            "end_node_number": 11,
-            "cross_section_number": 1
-        },
-        {
-            "element_type": "elasticBeamColumn",
-            "geometric_transformation_type": "Linear",
-            "element_number": 23,
-            "start_node_number": 7,
-            "end_node_number": 11,
-            "cross_section_number": 1
-        },
-        {
-            "element_type": "elasticBeamColumn",
-            "geometric_transformation_type": "Linear",
-            "element_number": 24,
-            "start_node_number": 11,
-            "end_node_number": 12,
-            "cross_section_number": 1
-        },
-        {
-            "element_type": "elasticBeamColumn",
-            "geometric_transformation_type": "Linear",
-            "element_number": 25,
-            "start_node_number": 8,
-            "end_node_number": 12,
-            "cross_section_number": 1
-        },
-        {
-            "element_type": "elasticBeamColumn",
-            "geometric_transformation_type": "Linear",
-            "element_number": 26,
-            "start_node_number": 12,
-            "end_node_number": 10,
-            "cross_section_number": 1
-        },
-        {
-            "element_type": "elasticBeamColumn",
-            "geometric_transformation_type": "Linear",
-            "element_number": 27,
-            "start_node_number": 9,
-            "end_node_number": 10,
-            "cross_section_number": 1
-        },
-        {
-            "element_type": "elasticBeamColumn",
-            "geometric_transformation_type": "Linear",
-            "element_number": 28,
-            "start_node_number": 10,
-            "end_node_number": 13,
-            "cross_section_number": 1
-        },
-        {
-            "element_type": "elasticBeamColumn",
-            "geometric_transformation_type": "Linear",
-            "element_number": 29,
-            "start_node_number": 11,
-            "end_node_number": 14,
-            "cross_section_number": 1
-        },
-        {
-            "element_type": "elasticBeamColumn",
-            "geometric_transformation_type": "Linear",
-            "element_number": 30,
-            "start_node_number": 12,
-            "end_node_number": 15,
-            "cross_section_number": 1
-        },
-        {
-            "element_type": "elasticBeamColumn",
-            "geometric_transformation_type": "Linear",
-            "element_number": 31,
-            "start_node_number": 13,
-            "end_node_number": 14,
-            "cross_section_number": 1
-        },
-        {
-            "element_type": "elasticBeamColumn",
-            "geometric_transformation_type": "Linear",
-            "element_number": 32,
-            "start_node_number": 10,
-            "end_node_number": 14,
-            "cross_section_number": 1
-        },
-        {
-            "element_type": "elasticBeamColumn",
-            "geometric_transformation_type": "Linear",
-            "element_number": 33,
-            "start_node_number": 14,
-            "end_node_number": 15,
-            "cross_section_number": 1
-        },
-        {
-            "element_type": "elasticBeamColumn",
-            "geometric_transformation_type": "Linear",
-            "element_number": 34,
-            "start_node_number": 11,
-            "end_node_number": 15,
-            "cross_section_number": 1
-        },
-        {
-            "element_type": "elasticBeamColumn",
-            "geometric_transformation_type": "Linear",
-            "element_number": 35,
-            "start_node_number": 15,
-            "end_node_number": 13,
-            "cross_section_number": 1
-        },
-        {
-            "element_type": "elasticBeamColumn",
-            "geometric_transformation_type": "Linear",
-            "element_number": 36,
-            "start_node_number": 12,
-            "end_node_number": 13,
-            "cross_section_number": 1
-        },
-        {
-            "element_type": "elasticBeamColumn",
-            "geometric_transformation_type": "Linear",
-            "element_number": 37,
-            "start_node_number": 13,
-            "end_node_number": 16,
-            "cross_section_number": 1
-        },
-        {
-            "element_type": "elasticBeamColumn",
-            "geometric_transformation_type": "Linear",
-            "element_number": 38,
-            "start_node_number": 14,
-            "end_node_number": 17,
-            "cross_section_number": 1
-        },
-        {
-            "element_type": "elasticBeamColumn",
-            "geometric_transformation_type": "Linear",
-            "element_number": 39,
-            "start_node_number": 15,
-            "end_node_number": 18,
-            "cross_section_number": 1
-        },
-        {
-            "element_type": "elasticBeamColumn",
-            "geometric_transformation_type": "Linear",
-            "element_number": 40,
-            "start_node_number": 16,
-            "end_node_number": 17,
-            "cross_section_number": 1
-        },
-        {
-            "element_type": "elasticBeamColumn",
-            "geometric_transformation_type": "Linear",
-            "element_number": 41,
-            "start_node_number": 13,
-            "end_node_number": 17,
-            "cross_section_number": 1
-        },
-        {
-            "element_type": "elasticBeamColumn",
-            "geometric_transformation_type": "Linear",
-            "element_number": 42,
-            "start_node_number": 17,
-            "end_node_number": 18,
-            "cross_section_number": 1
-        },
-        {
-            "element_type": "elasticBeamColumn",
-            "geometric_transformation_type": "Linear",
-            "element_number": 43,
-            "start_node_number": 14,
-            "end_node_number": 18,
-            "cross_section_number": 1
-        },
-        {
-            "element_type": "elasticBeamColumn",
-            "geometric_transformation_type": "Linear",
-            "element_number": 44,
-            "start_node_number": 18,
-            "end_node_number": 16,
-            "cross_section_number": 1
-        },
-        {
-            "element_type": "elasticBeamColumn",
-            "geometric_transformation_type": "Linear",
-            "element_number": 45,
-            "start_node_number": 15,
-            "end_node_number": 16,
-            "cross_section_number": 1
         }
     ],
     "load_cases": [
         {
             "load_case_number": 1,
             "description": "Load Case 1",
-            "include_self_weight": true,
+            "include_self_weight": false,
             "nodal_loads": [
                 {
-                    "node_number": 4,
-                    "Fx": 0.0,
-                    "Fy": -1000.0,
-                    "Fz": 0.0,
-                    "Mx": 0.0,
-                    "My": 0.0,
-                    "Mz": 0.0
-                },
-                {
-                    "node_number": 7,
-                    "Fx": 0.0,
-                    "Fy": -1000.0,
-                    "Fz": 0.0,
-                    "Mx": 0.0,
-                    "My": 0.0,
-                    "Mz": 0.0
-                },
-                {
-                    "node_number": 10,
-                    "Fx": 0.0,
-                    "Fy": -1000.0,
-                    "Fz": 0.0,
-                    "Mx": 0.0,
-                    "My": 0.0,
-                    "Mz": 0.0
-                },
-                {
-                    "node_number": 13,
-                    "Fx": 0.0,
-                    "Fy": -1000.0,
+                    "node_number": 6,
+                    "Fx": -1000.0,
+                    "Fy": 0.0,
                     "Fz": 0.0,
                     "Mx": 0.0,
                     "My": 0.0,

@@ -4,9 +4,9 @@
 
 # Parametric inputs for the tower truss example
 number_of_legs = 3
-number_of_divisions = 5
-total_height = 15.0  # Total height of the tower in meters
-width_at_base = 7.0  # Width of the tower at the base in meters
+number_of_divisions = 2
+total_height = 10.0  # Total height of the tower in meters
+width_at_base = 5.0  # Width of the tower at the base in meters
 width_at_top = 5.0  # Width of the tower at the top in meters   
 
 # Same cross-sectional properties for all truss members
@@ -22,7 +22,7 @@ steel_G_modulus = 81e9  # Shear modulus of steel in Pascals
 
 # constant loading along the height of the tower
 uniform_load = -1000.0  # Uniform load in Newtons per meter applied along the height of the tower
-include_self_weight = True  # Include self-weight of the truss members in the analysis
+include_self_weight = False  # Include self-weight of the truss members in the analysis
 name_of_load_case = "Load Case 1"  # Name of the load case
 
 # creating input json file for the tower truss example
@@ -87,9 +87,9 @@ def create_tower_truss_input():
 	for division in range(1, number_of_divisions):
 		nodal_loads.append(
 			{
-				"node_number": node_numbers_by_level[division][0],
-				"Fx": 0.0,
-				"Fy": uniform_load,
+				"node_number": node_numbers_by_level[division][2],
+				"Fx": uniform_load,
+				"Fy": 0.0,
 				"Fz": 0.0,
 				"Mx": 0.0,
 				"My": 0.0,
