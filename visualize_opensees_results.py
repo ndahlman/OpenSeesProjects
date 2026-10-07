@@ -57,7 +57,7 @@ def plot_load_case(
 	load_case: dict,
 	support_conditions: dict[int, tuple[str, ...]],
 	nodal_loads: list[dict] | None = None,
-) -> Callable[[bool], None]:
+) -> tuple[Callable[[bool], None], Callable[[bool], None]]:
 	nodes = load_case["nodes"]
 	coordinates = {
 		int(node_id): node_data["coordinates"]
@@ -189,6 +189,8 @@ def plot_load_case(
 			return
 
 		for vector, node_id, load_type, components, values, magnitude, units in load_vectors:
+			if not vector.get_visible():
+				continue
 			contains, _ = vector.contains(event)
 			if not contains:
 				continue
@@ -387,7 +389,13 @@ def plot_load_case(
 		for deformed_line in deformed_element_lines:
 			deformed_line.set_visible(visible)
 
-	return set_deformed_visible
+	def set_loads_visible(visible: bool) -> None:
+		for vector, *_ in load_vectors:
+			vector.set_visible(visible)
+		if not visible:
+			hover_label.set_visible(False)
+
+	return set_deformed_visible, set_loads_visible
 
 
 def visualize_results(path: Path, input_path: Path | None = None) -> None:
@@ -404,22 +412,28 @@ def visualize_results(path: Path, input_path: Path | None = None) -> None:
 	load_cases = list(results.items())
 	figure = plt.figure(figsize=(7 * len(load_cases), 6))
 	set_deformed_visibility = []
+	set_loads_visibility = []
 
 	for index, (load_case_name, load_case) in enumerate(load_cases, start=1):
 		axis = figure.add_subplot(1, len(load_cases), index, projection="3d")
-		set_deformed_visibility.append(plot_load_case(
+		set_deformed_visible, set_loads_visible = plot_load_case(
 			axis,
 			load_case_name,
 			load_case,
 			support_conditions,
 			load_nodal_loads(input_path, load_case_name),
-		))
+		)
+		set_deformed_visibility.append(set_deformed_visible)
+		set_loads_visibility.append(set_loads_visible)
 
 	figure.suptitle(f"OpenSees results: {path.name}")
 	figure.tight_layout(rect=(0, 0.08, 1, 0.95))
-	button_axis = figure.add_axes([0.4, 0.015, 0.2, 0.05])
+	button_axis = figure.add_axes([0.295, 0.015, 0.2, 0.05])
 	deformation_button = Button(button_axis, "Show deformation", color="lightgray", hovercolor="gray")
 	deformation_visible = False
+	load_button_axis = figure.add_axes([0.505, 0.015, 0.2, 0.05])
+	load_button = Button(load_button_axis, "Hide loads", color="lightgray", hovercolor="gray")
+	loads_visible = True
 
 	def toggle_deformed_shape(_event) -> None:
 		nonlocal deformation_visible
@@ -432,6 +446,16 @@ def visualize_results(path: Path, input_path: Path | None = None) -> None:
 		figure.canvas.draw_idle()
 
 	deformation_button.on_clicked(toggle_deformed_shape)
+
+	def toggle_loads(_event) -> None:
+		nonlocal loads_visible
+		loads_visible = not loads_visible
+		for set_visible in set_loads_visibility:
+			set_visible(loads_visible)
+		load_button.label.set_text("Hide loads" if loads_visible else "Show loads")
+		figure.canvas.draw_idle()
+
+	load_button.on_clicked(toggle_loads)
 	plt.show()
 
 
