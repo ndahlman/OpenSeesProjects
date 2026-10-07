@@ -3,7 +3,7 @@
 
 
 # Parametric inputs for the tower truss example
-number_of_legs = 4
+number_of_legs = 3
 number_of_divisions = 4
 total_height = 10.0  # Total height of the tower in meters
 width_at_base = 2.0  # Width of the tower at the base in meters
