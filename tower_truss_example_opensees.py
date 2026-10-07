@@ -3,11 +3,12 @@
 
 
 # Parametric inputs for the tower truss example
-number_of_legs = 3
-number_of_divisions = 2
+number_of_legs = 4
+number_of_divisions = 4
 total_height = 10.0  # Total height of the tower in meters
-width_at_base = 5.0  # Width of the tower at the base in meters
-width_at_top = 5.0  # Width of the tower at the top in meters   
+width_at_base = 2.0  # Width of the tower at the base in meters
+width_at_top = 2.0  # Width of the tower at the top in meters   
+maximum_member_segment_length = 0.5  # Maximum generated element length in meters
 
 # Same cross-sectional properties for all truss members
 cross_section_area = 0.02  # Cross-sectional area of the truss members in square meters
@@ -59,43 +60,88 @@ def create_tower_truss_input():
 
 	frame_elements = []
 	element_number = 1
+	next_node_number = len(nodes) + 1
+	nodes_by_number = {node["node_number"]: node for node in nodes}
 
 	def add_element(start_node_number, end_node_number):
-		nonlocal element_number
-		frame_elements.append(
-			{
-				"element_type": "elasticBeamColumn",
-				"geometric_transformation_type": "Linear",
-				"element_number": element_number,
-				"start_node_number": start_node_number,
-				"end_node_number": end_node_number,
-				"cross_section_number": 1,
-			}
-		)
-		element_number += 1
+		nonlocal element_number, next_node_number
+		start_node = nodes_by_number[start_node_number]
+		end_node = nodes_by_number[end_node_number]
+		vector = [
+			end_node[coordinate] - start_node[coordinate]
+			for coordinate in ("x_coordinate", "y_coordinate", "z_coordinate")
+		]
+		member_length = math.sqrt(sum(component**2 for component in vector))
+		segment_count = max(1, math.ceil(member_length / maximum_member_segment_length))
+		member_node_numbers = [start_node_number]
 
+		for segment in range(1, segment_count):
+			fraction = segment / segment_count
+			node = {
+				"node_number": next_node_number,
+				"x_coordinate": start_node["x_coordinate"] + fraction * vector[0],
+				"y_coordinate": start_node["y_coordinate"] + fraction * vector[1],
+				"z_coordinate": start_node["z_coordinate"] + fraction * vector[2],
+			}
+			nodes.append(node)
+			nodes_by_number[next_node_number] = node
+			member_node_numbers.append(next_node_number)
+			next_node_number += 1
+
+		member_node_numbers.append(end_node_number)
+		for segment_start, segment_end in zip(
+			member_node_numbers, member_node_numbers[1:]
+		):
+			frame_elements.append(
+				{
+					"element_type": "elasticBeamColumn",
+					"geometric_transformation_type": "Linear",
+					"element_number": element_number,
+					"start_node_number": segment_start,
+					"end_node_number": segment_end,
+					"cross_section_number": 1,
+				}
+			)
+			element_number += 1
+		return member_node_numbers
+
+	loaded_leg_node_numbers = []
 	for division in range(number_of_divisions):
 		lower_level = node_numbers_by_level[division]
 		upper_level = node_numbers_by_level[division + 1]
 		for leg in range(number_of_legs):
-			add_element(lower_level[leg], upper_level[leg])
+			member_node_numbers = add_element(lower_level[leg], upper_level[leg])
+			if leg == 2:
+				loaded_leg_node_numbers.extend(
+					member_node_numbers[1:] if loaded_leg_node_numbers else member_node_numbers
+				)
 		for leg in range(number_of_legs):
 			add_element(upper_level[leg], upper_level[(leg + 1) % number_of_legs])
 			add_element(lower_level[leg], upper_level[(leg + 1) % number_of_legs])
 
-	nodal_loads = []
-	for division in range(1, number_of_divisions):
-		nodal_loads.append(
-			{
-				"node_number": node_numbers_by_level[division][2],
-				"Fx": uniform_load,
-				"Fy": 0.0,
-				"Fz": 0.0,
-				"Mx": 0.0,
-				"My": 0.0,
-				"Mz": 0.0,
-			}
-		)
+	load_by_node_number = {node_number: 0.0 for node_number in loaded_leg_node_numbers}
+	for segment_start, segment_end in zip(
+		loaded_leg_node_numbers, loaded_leg_node_numbers[1:]
+	):
+		start_node = nodes_by_number[segment_start]
+		end_node = nodes_by_number[segment_end]
+		segment_height = abs(end_node["z_coordinate"] - start_node["z_coordinate"])
+		segment_load = uniform_load * segment_height / 2.0
+		load_by_node_number[segment_start] += segment_load
+		load_by_node_number[segment_end] += segment_load
+
+	nodal_loads = [
+		{
+			"node_number": node_number,
+			"Fx": load,
+			"Fy": 0.0,
+			"Fz": 0.0,
+			"Mx": 0.0,
+			"My": 0.0,
+			"Mz": 0.0,
+		}
+		for node_number, load in load_by_node_number.items()
+	]
 
 	input_data = {
 		"cross_sections": {
