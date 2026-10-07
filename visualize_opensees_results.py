@@ -57,7 +57,11 @@ def plot_load_case(
 	load_case: dict,
 	support_conditions: dict[int, tuple[str, ...]],
 	nodal_loads: list[dict] | None = None,
-) -> tuple[Callable[[bool], None], Callable[[bool], None]]:
+) -> tuple[
+	Callable[[bool], None],
+	Callable[[bool], None],
+	Callable[[bool], None],
+]:
 	nodes = load_case["nodes"]
 	coordinates = {
 		int(node_id): node_data["coordinates"]
@@ -239,7 +243,7 @@ def plot_load_case(
 			return
 
 		contains, details = node_scatter.contains(event)
-		if contains:
+		if node_scatter.get_visible() and contains:
 			node_index = details["ind"][0]
 			node_id = node_ids[node_index]
 			x_coordinate, y_coordinate, z_coordinate = node_coordinates[node_index]
@@ -356,6 +360,8 @@ def plot_load_case(
 		label=f"Deformed nodes ({deformation_scale_label})",
 		visible=False,
 	)
+	deformed_shape_visible = False
+	node_markers_visible = True
 
 	axis.set_title(load_case_name)
 	axis.grid(False)
@@ -385,9 +391,17 @@ def plot_load_case(
 		)
 
 	def set_deformed_visible(visible: bool) -> None:
-		deformed_node_scatter.set_visible(visible)
+		nonlocal deformed_shape_visible
+		deformed_shape_visible = visible
+		deformed_node_scatter.set_visible(visible and node_markers_visible)
 		for deformed_line in deformed_element_lines:
 			deformed_line.set_visible(visible)
+
+	def set_nodes_visible(visible: bool) -> None:
+		nonlocal node_markers_visible
+		node_markers_visible = visible
+		node_scatter.set_visible(visible)
+		deformed_node_scatter.set_visible(visible and deformed_shape_visible)
 
 	def set_loads_visible(visible: bool) -> None:
 		for vector, *_ in load_vectors:
@@ -395,7 +409,7 @@ def plot_load_case(
 		if not visible:
 			hover_label.set_visible(False)
 
-	return set_deformed_visible, set_loads_visible
+	return set_deformed_visible, set_loads_visible, set_nodes_visible
 
 
 def visualize_results(path: Path, input_path: Path | None = None) -> None:
@@ -413,10 +427,11 @@ def visualize_results(path: Path, input_path: Path | None = None) -> None:
 	figure = plt.figure(figsize=(7 * len(load_cases), 6))
 	set_deformed_visibility = []
 	set_loads_visibility = []
+	set_nodes_visibility = []
 
 	for index, (load_case_name, load_case) in enumerate(load_cases, start=1):
 		axis = figure.add_subplot(1, len(load_cases), index, projection="3d")
-		set_deformed_visible, set_loads_visible = plot_load_case(
+		set_deformed_visible, set_loads_visible, set_nodes_visible = plot_load_case(
 			axis,
 			load_case_name,
 			load_case,
@@ -425,15 +440,19 @@ def visualize_results(path: Path, input_path: Path | None = None) -> None:
 		)
 		set_deformed_visibility.append(set_deformed_visible)
 		set_loads_visibility.append(set_loads_visible)
+		set_nodes_visibility.append(set_nodes_visible)
 
 	figure.suptitle(f"OpenSees results: {path.name}")
 	figure.tight_layout(rect=(0, 0.08, 1, 0.95))
-	button_axis = figure.add_axes([0.295, 0.015, 0.2, 0.05])
+	button_axis = figure.add_axes([0.19, 0.015, 0.2, 0.05])
 	deformation_button = Button(button_axis, "Show deformation", color="lightgray", hovercolor="gray")
 	deformation_visible = False
-	load_button_axis = figure.add_axes([0.505, 0.015, 0.2, 0.05])
+	load_button_axis = figure.add_axes([0.4, 0.015, 0.2, 0.05])
 	load_button = Button(load_button_axis, "Hide loads", color="lightgray", hovercolor="gray")
 	loads_visible = True
+	node_button_axis = figure.add_axes([0.61, 0.015, 0.2, 0.05])
+	node_button = Button(node_button_axis, "Hide nodes", color="lightgray", hovercolor="gray")
+	nodes_visible = True
 
 	def toggle_deformed_shape(_event) -> None:
 		nonlocal deformation_visible
@@ -456,6 +475,16 @@ def visualize_results(path: Path, input_path: Path | None = None) -> None:
 		figure.canvas.draw_idle()
 
 	load_button.on_clicked(toggle_loads)
+
+	def toggle_nodes(_event) -> None:
+		nonlocal nodes_visible
+		nodes_visible = not nodes_visible
+		for set_visible in set_nodes_visibility:
+			set_visible(nodes_visible)
+		node_button.label.set_text("Hide nodes" if nodes_visible else "Show nodes")
+		figure.canvas.draw_idle()
+
+	node_button.on_clicked(toggle_nodes)
 	plt.show()
 
 
