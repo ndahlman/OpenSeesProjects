@@ -366,7 +366,18 @@ def plot_load_case(
 	axis.set_title(load_case_name)
 	axis.grid(False)
 	axis.set_axis_off()
-	axis.set_box_aspect((1, 1, 1))
+	axis.set_proj_type("ortho")
+	axis.set_box_aspect(
+		tuple(
+			max(
+				max(point[index] for point in node_coordinates)
+				- min(point[index] for point in node_coordinates),
+				model_extent * 0.02,
+				1e-6,
+			)
+			for index in range(3)
+		)
+	)
 
 	vector_length = model_extent * 0.1
 	for direction, color, label in (
