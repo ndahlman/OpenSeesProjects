@@ -1,4 +1,5 @@
 import json
+import logging
 
 import math
 
@@ -6,6 +7,14 @@ from typing import List
 
 import openseespy.opensees as ops
 import time
+
+
+logger = logging.getLogger(__name__)
+
+DEFAULT_CONNECTION_PRESETS = {
+    "hinged": [1, 2, 3],
+    "rigid": [1, 2, 3, 4, 5, 6],
+}
 
 
 def round_list(input_list, decimal_places):
@@ -40,6 +49,118 @@ def create_opensees_supports_from_input_json(opensees_locally_input_dict):
             support["rz"],
         )
         # print(support["node_number"], support['ux'], support['uy'], support['uz'], support['rx'], support['ry'], support['rz'])
+
+
+def create_opensees_connections_from_input_json(opensees_locally_input_dict):
+    """Apply equal-DOF constraints declared in the input connection section."""
+    connection_data = opensees_locally_input_dict.get("connections", {})
+    if not isinstance(connection_data, dict):
+        logger.error("The 'connections' setting must be an object.")
+        raise ValueError("The 'connections' setting must be an object.")
+
+    presets = DEFAULT_CONNECTION_PRESETS.copy()
+    custom_presets = connection_data.get("presets", {})
+    if not isinstance(custom_presets, dict):
+        logger.error("Connection presets must be an object of names and DOF lists.")
+        raise ValueError("Connection presets must be an object of names and DOF lists.")
+    presets.update(custom_presets)
+
+    constraints = connection_data.get("constraints", [])
+    if not isinstance(constraints, list):
+        logger.error("Connection constraints must be a list.")
+        raise ValueError("Connection constraints must be a list.")
+
+    node_numbers = {
+        node["node_number"] for node in opensees_locally_input_dict.get("nodes", [])
+    }
+    applied_pairs = set()
+
+    for index, connection in enumerate(constraints):
+        if not isinstance(connection, dict):
+            logger.error("Connection constraint %d must be an object.", index)
+            raise ValueError(f"Connection constraint {index} must be an object.")
+
+        retained_node = connection.get("retained_node")
+        constrained_node = connection.get("constrained_node")
+        if (
+            type(retained_node) is not int
+            or type(constrained_node) is not int
+            or retained_node not in node_numbers
+            or constrained_node not in node_numbers
+        ):
+            logger.error(
+                "Connection constraint %d references a non-existent node: "
+                "retained=%r, constrained=%r.",
+                index,
+                retained_node,
+                constrained_node,
+            )
+            raise ValueError(
+                f"Connection constraint {index} references a non-existent node."
+            )
+        if retained_node == constrained_node:
+            logger.error("Connection constraint %d uses the same node twice.", index)
+            raise ValueError(
+                f"Connection constraint {index} must reference two different nodes."
+            )
+
+        pair = (retained_node, constrained_node)
+        if pair in applied_pairs:
+            logger.error("Duplicate connection constraint for nodes %r.", pair)
+            raise ValueError(f"Duplicate connection constraint for nodes {pair}.")
+        applied_pairs.add(pair)
+
+        if "dofs" in connection and "type" in connection:
+            logger.error(
+                "Connection constraint %d must specify either 'type' or 'dofs', not both.",
+                index,
+            )
+            raise ValueError(
+                f"Connection constraint {index} must specify either 'type' or "
+                "'dofs', not both."
+            )
+        if "dofs" in connection:
+            dofs = connection["dofs"]
+        elif "type" in connection:
+            connection_type = connection["type"]
+            if not isinstance(connection_type, str) or connection_type not in presets:
+                logger.error(
+                    "Connection constraint %d uses unknown type %r.",
+                    index,
+                    connection_type,
+                )
+                raise ValueError(
+                    f"Connection constraint {index} uses unknown type "
+                    f"{connection_type!r}."
+                )
+            dofs = presets[connection_type]
+        else:
+            logger.error(
+                "Connection constraint %d must specify a 'type' or 'dofs' list.",
+                index,
+            )
+            raise ValueError(
+                f"Connection constraint {index} must specify a 'type' or 'dofs' list."
+            )
+
+        if (
+            not isinstance(dofs, list)
+            or not dofs
+            or any(type(dof) is not int or dof < 1 or dof > 6 for dof in dofs)
+            or len(dofs) != len(set(dofs))
+        ):
+            logger.error(
+                "Connection constraint %d has invalid DOFs %r; expected unique "
+                "integers from 1 through 6.",
+                index,
+                dofs,
+            )
+            raise ValueError(
+                f"Connection constraint {index} has invalid DOFs; expected a "
+                "non-empty list of unique integers from 1 through 6."
+            )
+
+        ops.equalDOF(retained_node, constrained_node, *dofs)
 
 
 def create_opensees_frame_elemnts_from_input_json(opensees_locally_input_dict):
@@ -225,6 +346,8 @@ def run_opensees_locally(input_json_path: str, output_json_path: str):
 
         create_opensees_nodes_from_input_json(opensees_locally_input_dict)
 
+        create_opensees_connections_from_input_json(opensees_locally_input_dict)
+
         create_opensees_supports_from_input_json(opensees_locally_input_dict)
 
         create_opensees_frame_elemnts_from_input_json(
@@ -245,8 +368,11 @@ def run_opensees_locally(input_json_path: str, output_json_path: str):
 
         # Run analysis ---------------------------------------------------------------
 
-        # create SOE
-        ops.system("BandSPD")
+        # Released joint rotations can make the stiffness matrix non-positive-definite.
+        has_connections = bool(
+            opensees_locally_input_dict.get("connections", {}).get("constraints")
+        )
+        ops.system("BandGeneral" if has_connections else "BandSPD")
 
         # create DOF number
         ops.numberer("RCM")
@@ -270,7 +396,10 @@ def run_opensees_locally(input_json_path: str, output_json_path: str):
 
         # Print results ---------------------------------------------------------------
         if ok != 0:
-            print("Analysis failed")
+            raise RuntimeError(
+                f"OpenSees analysis failed for load case "
+                f"{load_case['description']!r} with error code {ok}."
+            )
 
         node_tags = ops.getNodeTags()
         node_results = {}
@@ -320,6 +449,3 @@ def run_opensees_locally(input_json_path: str, output_json_path: str):
 
 # Running the function with the specified input and output JSON files
 # run_opensees_locally("opensees_locally_input.json", "opensees_locally_output.json")
-
-
-

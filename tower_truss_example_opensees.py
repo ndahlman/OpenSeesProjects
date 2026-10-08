@@ -4,8 +4,8 @@
 
 # Parametric inputs for the tower truss example
 number_of_legs = 3
-number_of_divisions = 4
-total_height = 10.0  # Total height of the tower in meters
+number_of_divisions = 5
+total_height = 15.0  # Total height of the tower in meters
 width_at_base = 2.0  # Width of the tower at the base in meters
 width_at_top = 2.0  # Width of the tower at the top in meters   
 maximum_member_segment_length = 0.5  # Maximum generated element length in meters
@@ -23,7 +23,7 @@ steel_G_modulus = 81e9  # Shear modulus of steel in Pascals
 
 # constant loading along the height of the tower
 uniform_load = -1000.0  # Uniform load in Newtons per meter applied along the height of the tower
-include_self_weight = False  # Include self-weight of the truss members in the analysis
+include_self_weight = False # Include self-weight of the truss members in the analysis
 name_of_load_case = "Load Case 1"  # Name of the load case
 
 # creating input json file for the tower truss example
@@ -59,11 +59,35 @@ def create_tower_truss_input():
 		node_numbers_by_level.append(level_nodes)
 
 	frame_elements = []
+	connection_constraints = []
+	hinged_member_endpoints = []
 	element_number = 1
 	next_node_number = len(nodes) + 1
 	nodes_by_number = {node["node_number"]: node for node in nodes}
 
-	def add_element(start_node_number, end_node_number):
+	def add_hinged_joint_node(node_number):
+		nonlocal next_node_number
+		node = nodes_by_number[node_number]
+		duplicate_node_number = next_node_number
+		duplicate_node = {
+			"node_number": duplicate_node_number,
+			"x_coordinate": node["x_coordinate"],
+			"y_coordinate": node["y_coordinate"],
+			"z_coordinate": node["z_coordinate"],
+		}
+		nodes.append(duplicate_node)
+		nodes_by_number[duplicate_node_number] = duplicate_node
+		next_node_number += 1
+		connection_constraints.append(
+			{
+				"retained_node": node_number,
+				"constrained_node": duplicate_node_number,
+				"type": "hinged",
+			}
+		)
+		return duplicate_node_number
+
+	def add_element(start_node_number, end_node_number, connection_type=None):
 		nonlocal element_number, next_node_number
 		start_node = nodes_by_number[start_node_number]
 		end_node = nodes_by_number[end_node_number]
@@ -89,6 +113,7 @@ def create_tower_truss_input():
 			next_node_number += 1
 
 		member_node_numbers.append(end_node_number)
+		first_element_index = len(frame_elements)
 		for segment_start, segment_end in zip(
 			member_node_numbers, member_node_numbers[1:]
 		):
@@ -103,6 +128,15 @@ def create_tower_truss_input():
 				}
 			)
 			element_number += 1
+		if connection_type == "hinged":
+			hinged_member_endpoints.append(
+				(
+					first_element_index,
+					len(frame_elements) - 1,
+					start_node_number,
+					end_node_number,
+				)
+			)
 		return member_node_numbers
 
 	loaded_leg_node_numbers = []
@@ -116,8 +150,27 @@ def create_tower_truss_input():
 					member_node_numbers[1:] if loaded_leg_node_numbers else member_node_numbers
 				)
 		for leg in range(number_of_legs):
-			add_element(upper_level[leg], upper_level[(leg + 1) % number_of_legs])
-			add_element(lower_level[leg], upper_level[(leg + 1) % number_of_legs])
+			add_element(
+				upper_level[leg],
+				upper_level[(leg + 1) % number_of_legs],
+				connection_type="hinged",
+			)
+			add_element(
+				lower_level[leg],
+				upper_level[(leg + 1) % number_of_legs],
+				connection_type="hinged",
+			)
+
+	for (
+		first_element_index,
+		last_element_index,
+		start_node_number,
+		end_node_number,
+	) in hinged_member_endpoints:
+		duplicate_start_node = add_hinged_joint_node(start_node_number)
+		duplicate_end_node = add_hinged_joint_node(end_node_number)
+		frame_elements[first_element_index]["start_node_number"] = duplicate_start_node
+		frame_elements[last_element_index]["end_node_number"] = duplicate_end_node
 
 	load_by_node_number = {node_number: 0.0 for node_number in loaded_leg_node_numbers}
 	for segment_start, segment_end in zip(
@@ -177,6 +230,13 @@ def create_tower_truss_input():
 			for node_number in node_numbers_by_level[0]
 		],
 		"frame_elements": frame_elements,
+		"connections": {
+			"presets": {
+				"hinged": [1, 2, 3],
+				"rigid": [1, 2, 3, 4, 5, 6],
+			},
+			"constraints": connection_constraints,
+		},
 		"load_cases": [
 			{
 				"load_case_number": 1,
@@ -205,7 +265,5 @@ if __name__ == "__main__":
 		str(output_path),
 	)
 	visualize_results(output_path)
-
-
 
 
