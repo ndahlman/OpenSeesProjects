@@ -51,13 +51,42 @@ def load_nodal_loads(path: Path | None, load_case_name: str) -> list[dict]:
 	return []
 
 
+def load_connection_constraints(path: Path | None) -> list[dict]:
+	if path is None:
+		return []
+
+	input_data = load_results(path)
+	connections = input_data.get("connections", {})
+	presets = {
+		"hinged": [1, 2, 3],
+		"rigid": [1, 2, 3, 4, 5, 6],
+	}
+	presets.update(connections.get("presets", {}))
+	dof_names = ("Ux", "Uy", "Uz", "Rx", "Ry", "Rz")
+	constraints = []
+	for connection in connections.get("constraints", []):
+		normalized_connection = connection.copy()
+		dofs = connection.get("dofs")
+		if dofs is None:
+			dofs = presets.get(connection.get("type"), [])
+		normalized_connection["dofs"] = [
+			dof_names[dof - 1]
+			for dof in dofs
+			if type(dof) is int and 1 <= dof <= len(dof_names)
+		]
+		constraints.append(normalized_connection)
+	return constraints
+
+
 def plot_load_case(
 	axis,
 	load_case_name: str,
 	load_case: dict,
 	support_conditions: dict[int, tuple[str, ...]],
 	nodal_loads: list[dict] | None = None,
+	connection_constraints: list[dict] | None = None,
 ) -> tuple[
+	Callable[[bool], None],
 	Callable[[bool], None],
 	Callable[[bool], None],
 	Callable[[bool], None],
@@ -80,6 +109,63 @@ def plot_load_case(
 		picker=True,
 		label="Nodes",
 	)
+	coincident_node_ids = {}
+	for node_id, coordinate in coordinates.items():
+		coincident_node_ids.setdefault(tuple(coordinate), []).append(node_id)
+
+	constraints_by_coordinate = {}
+	connection_markers = []
+	for connection in connection_constraints or []:
+		retained_node = connection.get("retained_node")
+		constrained_node = connection.get("constrained_node")
+		if retained_node not in coordinates or constrained_node not in coordinates:
+			continue
+		start = coordinates[retained_node]
+		end = coordinates[constrained_node]
+		if tuple(start) != tuple(end):
+			line = axis.plot(
+				[start[0], end[0]],
+				[start[1], end[1]],
+				[start[2], end[2]],
+				color="tab:purple",
+				linestyle="--",
+				linewidth=2,
+				marker="o",
+				markersize=4,
+				picker=5,
+				label=(
+					"Equal-DOF connections"
+					if not connection_markers
+					else "_nolegend_"
+				),
+			)[0]
+			midpoint = tuple((start[index] + end[index]) / 2 for index in range(3))
+			connection_markers.append((line, [connection], midpoint))
+			continue
+		constraints_by_coordinate.setdefault(
+			tuple(start), []
+		).append(connection)
+
+	for coordinate, connections in constraints_by_coordinate.items():
+		marker = axis.scatter(
+			[coordinate[0]],
+			[coordinate[1]],
+			[coordinate[2]],
+			marker="D",
+			facecolors="none",
+			edgecolors="tab:purple",
+			linewidths=2,
+			s=150,
+			depthshade=False,
+			picker=True,
+			label=(
+				"Equal-DOF connections"
+				if not connection_markers
+				else "_nolegend_"
+			),
+		)
+		connection_markers.append((marker, connections, coordinate))
+
 	labeled_conditions = set()
 	support_markers = []
 	for node_id, restrained_dofs in support_conditions.items():
@@ -192,6 +278,25 @@ def plot_load_case(
 			hover_label.set_visible(False)
 			return
 
+		for marker, connections, position in connection_markers:
+			if not marker.get_visible():
+				continue
+			contains, _ = marker.contains(event)
+			if not contains:
+				continue
+			connection_text = "\n".join(
+				f"Node {connection['retained_node']} -> "
+				f"{connection['constrained_node']}: "
+				f"{', '.join(connection.get('dofs', [])) or 'no DOFs'}"
+				for connection in connections
+			)
+			hover_label.set_text(f"Equal-DOF connection\n{connection_text}")
+			hover_label.set_position((position[0], position[1]))
+			hover_label.set_3d_properties(position[2], zdir="x")
+			hover_label.set_visible(True)
+			axis.figure.canvas.draw_idle()
+			return
+
 		for vector, node_id, load_type, components, values, magnitude, units in load_vectors:
 			if not vector.get_visible():
 				continue
@@ -247,8 +352,16 @@ def plot_load_case(
 			node_index = details["ind"][0]
 			node_id = node_ids[node_index]
 			x_coordinate, y_coordinate, z_coordinate = node_coordinates[node_index]
+			coincident_ids = sorted(
+				coincident_node_ids[tuple(node_coordinates[node_index])]
+			)
+			node_label = (
+				f"Nodes {', '.join(map(str, coincident_ids))}"
+				if len(coincident_ids) > 1
+				else f"Node {node_id}"
+			)
 			hover_label.set_text(
-				f"Node {node_id}\n"
+				f"{node_label}\n"
 				f"x={x_coordinate:.6g}, y={y_coordinate:.6g}, z={z_coordinate:.6g}"
 				f"{node_motion_text(node_id)}"
 			)
@@ -420,7 +533,18 @@ def plot_load_case(
 		if not visible:
 			hover_label.set_visible(False)
 
-	return set_deformed_visible, set_loads_visible, set_nodes_visible
+	def set_connections_visible(visible: bool) -> None:
+		for marker, _, _ in connection_markers:
+			marker.set_visible(visible)
+		if not visible:
+			hover_label.set_visible(False)
+
+	return (
+		set_deformed_visible,
+		set_loads_visible,
+		set_nodes_visible,
+		set_connections_visible,
+	)
 
 
 def visualize_results(path: Path, input_path: Path | None = None) -> None:
@@ -439,31 +563,52 @@ def visualize_results(path: Path, input_path: Path | None = None) -> None:
 	set_deformed_visibility = []
 	set_loads_visibility = []
 	set_nodes_visibility = []
+	set_connections_visibility = []
+	connection_constraints = load_connection_constraints(input_path)
 
 	for index, (load_case_name, load_case) in enumerate(load_cases, start=1):
 		axis = figure.add_subplot(1, len(load_cases), index, projection="3d")
-		set_deformed_visible, set_loads_visible, set_nodes_visible = plot_load_case(
+		(
+			set_deformed_visible,
+			set_loads_visible,
+			set_nodes_visible,
+			set_connections_visible,
+		) = plot_load_case(
 			axis,
 			load_case_name,
 			load_case,
 			support_conditions,
 			load_nodal_loads(input_path, load_case_name),
+			connection_constraints,
 		)
 		set_deformed_visibility.append(set_deformed_visible)
 		set_loads_visibility.append(set_loads_visible)
 		set_nodes_visibility.append(set_nodes_visible)
+		set_connections_visibility.append(set_connections_visible)
 
 	figure.suptitle(f"OpenSees results: {path.name}")
 	figure.tight_layout(rect=(0, 0.08, 1, 0.95))
-	button_axis = figure.add_axes([0.19, 0.015, 0.2, 0.05])
+	button_axis = figure.add_axes([0.055, 0.015, 0.19, 0.05])
 	deformation_button = Button(button_axis, "Show deformation", color="lightgray", hovercolor="gray")
 	deformation_visible = False
-	load_button_axis = figure.add_axes([0.4, 0.015, 0.2, 0.05])
+	load_button_axis = figure.add_axes([0.285, 0.015, 0.19, 0.05])
 	load_button = Button(load_button_axis, "Hide loads", color="lightgray", hovercolor="gray")
 	loads_visible = True
-	node_button_axis = figure.add_axes([0.61, 0.015, 0.2, 0.05])
+	node_button_axis = figure.add_axes([0.515, 0.015, 0.19, 0.05])
 	node_button = Button(node_button_axis, "Hide nodes", color="lightgray", hovercolor="gray")
 	nodes_visible = True
+	connection_button_axis = figure.add_axes([0.745, 0.015, 0.19, 0.05])
+	connection_button = Button(
+		connection_button_axis,
+		"Hide constraints" if connection_constraints else "No constraints",
+		color="lightgray",
+		hovercolor="gray",
+	)
+	constraints_visible = bool(connection_constraints)
+	connection_button.set_active(bool(connection_constraints))
+	if not constraints_visible:
+		connection_button.color = "0.9"
+		connection_button.hovercolor = "0.9"
 
 	def toggle_deformed_shape(_event) -> None:
 		nonlocal deformation_visible
@@ -496,6 +641,18 @@ def visualize_results(path: Path, input_path: Path | None = None) -> None:
 		figure.canvas.draw_idle()
 
 	node_button.on_clicked(toggle_nodes)
+
+	def toggle_connections(event) -> None:
+		nonlocal constraints_visible
+		constraints_visible = not constraints_visible
+		for set_visible in set_connections_visibility:
+			set_visible(constraints_visible)
+		connection_button.label.set_text(
+			"Hide constraints" if constraints_visible else "Show constraints"
+		)
+		event.canvas.draw_idle()
+
+	connection_button.on_clicked(toggle_connections)
 	plt.show()
 
 
