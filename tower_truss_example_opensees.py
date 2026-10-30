@@ -33,7 +33,7 @@ import math
 from pathlib import Path
 
 
-def create_tower_truss_input():
+def create_tower_truss_input(output_path: Path | None = None):
 	nodes = []
 	node_numbers_by_level = []
 
@@ -247,7 +247,10 @@ def create_tower_truss_input():
 		],
 	}
 
-	output_path = Path(__file__).with_name("tower_truss_example_opensees_input.json")
+	if output_path is None:
+		output_path = Path(__file__).with_name(
+			"tower_truss_example_opensees_input.json"
+		)
 	with output_path.open("w") as json_file:
 		json.dump(input_data, json_file, indent=4)
 
@@ -265,5 +268,4 @@ if __name__ == "__main__":
 		str(output_path),
 	)
 	visualize_results(output_path)
-
 
