@@ -7,6 +7,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 import matplotlib.pyplot as plt
+from mpl_toolkits.mplot3d.art3d import Poly3DCollection
 from matplotlib.widgets import Button
 
 
@@ -419,19 +420,31 @@ def plot_load_case(
 	deformation_scale_label = f"{deformation_scale:.3g}x"
 	elements = load_case["elements"]
 	deformed_element_lines = []
+	deformed_shell_surfaces = []
 	for element_id, element in elements.items():
 		element_node_ids = [int(node_id) for node_id in element["nodes"]]
 		element_coordinates = [coordinates[node_id] for node_id in element_node_ids]
+		is_shell = len(element_node_ids) >= 3
 		closed_coordinates = (
 			element_coordinates
 			if len(element_coordinates) == 2
 			else element_coordinates + [element_coordinates[0]]
 		)
+		if is_shell:
+			axis.add_collection3d(
+				Poly3DCollection(
+					[element_coordinates],
+					facecolors="lightskyblue",
+					edgecolors="tab:blue",
+					linewidths=0.8,
+					alpha=0.55,
+				)
+			)
 		line = axis.plot(
 			[point[0] for point in closed_coordinates],
 			[point[1] for point in closed_coordinates],
 			[point[2] for point in closed_coordinates],
-			color="tab:gray",
+			color="tab:blue" if is_shell else "tab:gray",
 			linewidth=2,
 			picker=5,
 		)[0]
@@ -443,6 +456,17 @@ def plot_load_case(
 			if len(deformed_element_coordinates) == 2
 			else deformed_element_coordinates + [deformed_element_coordinates[0]]
 		)
+		if is_shell:
+			deformed_surface = Poly3DCollection(
+				[deformed_element_coordinates],
+				facecolors="tab:red",
+				edgecolors="tab:red",
+				linewidths=0.8,
+				alpha=0.35,
+				visible=False,
+			)
+			axis.add_collection3d(deformed_surface)
+			deformed_shell_surfaces.append(deformed_surface)
 		deformed_line = axis.plot(
 			[point[0] for point in deformed_closed_coordinates],
 			[point[1] for point in deformed_closed_coordinates],
@@ -546,6 +570,8 @@ def plot_load_case(
 		deformed_node_scatter.set_visible(visible and node_markers_visible)
 		for deformed_line in deformed_element_lines:
 			deformed_line.set_visible(visible)
+		for deformed_surface in deformed_shell_surfaces:
+			deformed_surface.set_visible(visible)
 
 	def set_nodes_visible(visible: bool) -> None:
 		nonlocal node_markers_visible
