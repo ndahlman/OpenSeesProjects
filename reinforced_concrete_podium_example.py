@@ -1,17 +1,28 @@
 """Mixed reinforced-concrete shell and concrete/steel frame podium example."""
 
 import json
+import math
 from pathlib import Path
 from typing import Any
 
 
-def create_podium_input(output_path: Path | None = None) -> dict[str, Any]:
-	"""Write a two-level podium model with shared shell/frame nodes."""
+def create_podium_input(
+	output_path: Path | None = None, mesh_size: float = 0.25
+) -> dict[str, Any]:
+	"""Write a podium model using shell mesh spacing in metres."""
+	if (
+		isinstance(mesh_size, bool)
+		or not isinstance(mesh_size, (int, float))
+		or not math.isfinite(mesh_size)
+		or mesh_size <= 0
+	):
+		raise ValueError("mesh_size must be a positive finite number.")
+
 	nodes = []
 	node_by_coordinate = {}
 
 	def add_node(x: float, y: float, z: float) -> int:
-		key = (x, y, z)
+		key = (round(x, 10), round(y, 10), round(z, 10))
 		if key not in node_by_coordinate:
 			node_number = len(nodes) + 1
 			node_by_coordinate[key] = node_number
@@ -56,20 +67,68 @@ def create_podium_input(output_path: Path | None = None) -> dict[str, Any]:
 		)
 		return element_number
 
-	def add_shell(node_tags: list[int], material_number: int, thickness: float) -> int:
+	def add_shell(
+		node_tags: list[int], material_number: int, thickness: float
+	) -> list[int]:
 		nonlocal next_element_number
-		element_number = next_element_number
-		next_element_number += 1
-		shell_elements.append(
-			{
-				"element_type": "ShellMITC4",
-				"element_number": element_number,
-				"node_numbers": node_tags,
-				"material_number": material_number,
-				"thickness": thickness,
-			}
+		corners = [
+			(
+				nodes[node_tag - 1]["x_coordinate"],
+				nodes[node_tag - 1]["y_coordinate"],
+				nodes[node_tag - 1]["z_coordinate"],
+			)
+			for node_tag in node_tags
+		]
+
+		def edge_length(start: tuple[float, ...], end: tuple[float, ...]) -> float:
+			return math.dist(start, end)
+
+		u_divisions = max(
+			math.ceil(edge_length(corners[0], corners[1]) / mesh_size),
+			math.ceil(edge_length(corners[3], corners[2]) / mesh_size),
 		)
-		return element_number
+		v_divisions = max(
+			math.ceil(edge_length(corners[1], corners[2]) / mesh_size),
+			math.ceil(edge_length(corners[0], corners[3]) / mesh_size),
+		)
+
+		mesh_nodes = []
+		for v_index in range(v_divisions + 1):
+			v = v_index / v_divisions
+			row = []
+			for u_index in range(u_divisions + 1):
+				u = u_index / u_divisions
+				point = tuple(
+					(1 - u) * (1 - v) * corners[0][axis]
+					+ u * (1 - v) * corners[1][axis]
+					+ u * v * corners[2][axis]
+					+ (1 - u) * v * corners[3][axis]
+					for axis in range(3)
+				)
+				row.append(add_node(*point))
+			mesh_nodes.append(row)
+
+		element_numbers = []
+		for v_index in range(v_divisions):
+			for u_index in range(u_divisions):
+				element_number = next_element_number
+				next_element_number += 1
+				shell_elements.append(
+					{
+						"element_type": "ShellMITC4",
+						"element_number": element_number,
+						"node_numbers": [
+							mesh_nodes[v_index][u_index],
+							mesh_nodes[v_index][u_index + 1],
+							mesh_nodes[v_index + 1][u_index + 1],
+							mesh_nodes[v_index + 1][u_index],
+						],
+						"material_number": material_number,
+						"thickness": thickness,
+					}
+				)
+				element_numbers.append(element_number)
+		return element_numbers
 
 	floor_shells = []
 	for height in level_heights[1:]:
@@ -78,7 +137,7 @@ def create_podium_input(output_path: Path | None = None) -> dict[str, Any]:
 			for y_index in range(len(y_coordinates) - 1):
 				x0, x1 = x_coordinates[x_index : x_index + 2]
 				y0, y1 = y_coordinates[y_index : y_index + 2]
-				floor_shells.append(
+				floor_shells.extend(
 					add_shell(
 						[
 							level_nodes[(x0, y0)],
@@ -143,6 +202,80 @@ def create_podium_input(output_path: Path | None = None) -> dict[str, Any]:
 				section_number=1,
 			)
 
+	original_frame_elements = frame_elements
+	frame_elements = []
+	frame_segments_by_original = {}
+	for original_element in original_frame_elements:
+		start_node = next(
+			node
+			for node in nodes
+			if node["node_number"] == original_element["start_node_number"]
+		)
+		end_node = next(
+			node
+			for node in nodes
+			if node["node_number"] == original_element["end_node_number"]
+		)
+		start = tuple(
+			start_node[coordinate]
+			for coordinate in ("x_coordinate", "y_coordinate", "z_coordinate")
+		)
+		end = tuple(
+			end_node[coordinate]
+			for coordinate in ("x_coordinate", "y_coordinate", "z_coordinate")
+		)
+		direction = tuple(end[axis] - start[axis] for axis in range(3))
+		length_squared = sum(component**2 for component in direction)
+		split_points = []
+		for node in nodes:
+			point = tuple(
+				node[coordinate]
+				for coordinate in ("x_coordinate", "y_coordinate", "z_coordinate")
+			)
+			fraction = sum(
+				(point[axis] - start[axis]) * direction[axis]
+				for axis in range(3)
+			) / length_squared
+			projection = tuple(
+				start[axis] + fraction * direction[axis] for axis in range(3)
+			)
+			if (
+				0 < fraction < 1
+				and math.dist(point, projection) <= 1e-8
+			):
+				split_points.append((fraction, node["node_number"]))
+
+		ordered_nodes = [
+			original_element["start_node_number"],
+			*(node_number for _, node_number in sorted(split_points)),
+			original_element["end_node_number"],
+		]
+		segment_numbers = []
+		for segment_index, (segment_start, segment_end) in enumerate(
+			zip(ordered_nodes, ordered_nodes[1:])
+		):
+			if segment_index == 0:
+				element_number = original_element["element_number"]
+			else:
+				element_number = next_element_number
+				next_element_number += 1
+			frame_elements.append(
+				{
+					**original_element,
+					"element_number": element_number,
+					"start_node_number": segment_start,
+					"end_node_number": segment_end,
+				}
+			)
+			segment_numbers.append(element_number)
+		frame_segments_by_original[
+			original_element["element_number"]
+		] = segment_numbers
+
+	loaded_front_steel_beams = frame_segments_by_original[
+		front_steel_beams[0]
+	]
+
 	connected_node_numbers = {
 		node_number
 		for element in frame_elements
@@ -161,6 +294,7 @@ def create_podium_input(output_path: Path | None = None) -> dict[str, Any]:
 	]
 
 	input_data = {
+		"shell_mesh_size": mesh_size,
 		"cross_sections": {
 			"1": {
 				"cross_section_type": "Elastic",
@@ -254,11 +388,12 @@ def create_podium_input(output_path: Path | None = None) -> dict[str, Any]:
 				"nodal_loads": [],
 				"frame_loads": [
 					{
-						"element_number": front_steel_beams[0],
+						"element_number": element_number,
 						"Wy": 0.0,
 						"Wz": -500.0,
 						"Wx": 0.0,
 					}
+					for element_number in loaded_front_steel_beams
 				],
 				"shell_loads": [
 					{"element_number": element_number, "pressure": -2000.0}

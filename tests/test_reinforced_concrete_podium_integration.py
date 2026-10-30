@@ -38,6 +38,34 @@ def test_reinforced_concrete_shell_material_homogenizes_reinforcement():
 	assert material.effective_E_modulus > material.concrete_E_modulus
 
 
+def test_podium_shell_mesh_respects_requested_spacing(tmp_path):
+	model = create_podium_input(tmp_path / "podium_input.json", mesh_size=0.5)
+	nodes_by_number = {
+		node["node_number"]: (
+			node["x_coordinate"],
+			node["y_coordinate"],
+			node["z_coordinate"],
+		)
+		for node in model["nodes"]
+	}
+
+	assert model["shell_mesh_size"] == 0.5
+	assert len(model["shell_elements"]) > 8
+	assert all(
+		math.dist(
+			nodes_by_number[start_node],
+			nodes_by_number[end_node],
+		)
+		<= 0.5 + 1e-10
+		for element in model["shell_elements"]
+		for start_node, end_node in zip(
+			element["node_numbers"],
+			element["node_numbers"][1:] + element["node_numbers"][:1],
+		)
+	)
+	assert len(model["load_cases"][1]["frame_loads"]) == 6
+
+
 def test_podium_shell_frame_analysis_and_visualization(tmp_path, monkeypatch):
 	input_path = tmp_path / "podium_input.json"
 	output_path = tmp_path / "podium_output.json"
@@ -46,6 +74,7 @@ def test_podium_shell_frame_analysis_and_visualization(tmp_path, monkeypatch):
 	run_opensees_locally(str(input_path), str(output_path))
 	results = json.loads(output_path.read_text(encoding="utf-8"))
 
+	assert model["shell_mesh_size"] == 0.25
 	assert set(results) == {"Dead load", "Live load"}
 	assert len(model["shell_elements"]) >= 8
 	assert len(model["frame_elements"]) >= 12
