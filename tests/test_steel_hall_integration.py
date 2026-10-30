@@ -7,6 +7,7 @@ matplotlib.use("Agg", force=True)
 
 import matplotlib.pyplot as plt
 from mpl_toolkits.mplot3d.axes3d import Axes3D
+from mpl_toolkits.mplot3d.art3d import Line3DCollection
 
 from analysis_openseespy import run_opensees_locally
 from steel_hall_example_opensees import create_steel_hall_input
@@ -62,7 +63,15 @@ def test_steel_hall_analysis_and_visualization(tmp_path, monkeypatch):
 		axes = [axis for axis in figure.axes if isinstance(axis, Axes3D)]
 		assert len(axes) == 1
 		assert axes[0].get_title() == "Roof dead load"
-		assert len(axes[0].lines) >= 2 * len(model["frame_elements"])
 		figure.canvas.draw()
+		frame_collections = [
+			collection
+			for collection in axes[0].collections
+			if isinstance(collection, Line3DCollection)
+			and collection.get_visible()
+		]
+		assert max(len(collection.get_segments()) for collection in frame_collections) >= len(
+			model["frame_elements"]
+		)
 	finally:
 		plt.close(figure)

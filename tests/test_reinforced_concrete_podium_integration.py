@@ -7,7 +7,7 @@ matplotlib.use("Agg", force=True)
 
 import matplotlib.pyplot as plt
 from mpl_toolkits.mplot3d.axes3d import Axes3D
-from mpl_toolkits.mplot3d.art3d import Poly3DCollection
+from mpl_toolkits.mplot3d.art3d import Line3DCollection, Poly3DCollection
 
 from analysis_openseespy import run_opensees_locally
 from reinforced_concrete_podium_example import create_podium_input
@@ -124,16 +124,24 @@ def test_podium_shell_frame_analysis_and_visualization(tmp_path, monkeypatch):
 		assert len(axes) == 2
 		for axis in axes:
 			assert axis.get_title() in results
-			assert len(axis.lines) >= 2 * len(expected_element_ids)
 			shell_surfaces = [
 				collection
 				for collection in axis.collections
 				if isinstance(collection, Poly3DCollection)
 			]
-			assert len(shell_surfaces) == len(model["shell_elements"]) * 2
+			assert len(shell_surfaces) == 2
 			assert sum(
 				collection.get_visible() for collection in shell_surfaces
-			) == len(model["shell_elements"])
+			) == 1
+			assert sum(
+				isinstance(collection, Line3DCollection)
+				for collection in axis.collections
+			) >= 2
 			figure.canvas.draw()
+			assert sum(
+				len(collection.get_paths()) for collection in shell_surfaces
+			) == len(
+				model["shell_elements"]
+			)
 	finally:
 		plt.close(figure)

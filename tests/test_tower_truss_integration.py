@@ -7,6 +7,7 @@ matplotlib.use("Agg", force=True)
 
 import matplotlib.pyplot as plt
 from mpl_toolkits.mplot3d.axes3d import Axes3D
+from mpl_toolkits.mplot3d.art3d import Line3DCollection
 
 from analysis_openseespy import run_opensees_locally
 from tower_truss_example_opensees import create_tower_truss_input
@@ -73,7 +74,16 @@ def test_tower_truss_analysis_and_visualization(tmp_path, monkeypatch):
         assert len(axes) == len(expected_load_cases)
         for axis in axes:
             assert axis.get_title() in expected_load_cases
-            assert len(axis.lines) >= 2 * len(expected_element_ids)
         figure.canvas.draw()
+        for axis in axes:
+            frame_collections = [
+                collection
+                for collection in axis.collections
+                if isinstance(collection, Line3DCollection)
+                and collection.get_visible()
+            ]
+            assert max(
+                len(collection.get_segments()) for collection in frame_collections
+            ) >= len(expected_element_ids)
     finally:
         plt.close(figure)

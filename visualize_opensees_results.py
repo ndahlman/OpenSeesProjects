@@ -7,7 +7,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 import matplotlib.pyplot as plt
-from mpl_toolkits.mplot3d.art3d import Poly3DCollection
+from mpl_toolkits.mplot3d.art3d import Line3DCollection, Poly3DCollection
 from matplotlib.widgets import Button
 
 
@@ -105,8 +105,8 @@ def plot_load_case(
 		[point[1] for point in node_coordinates],
 		[point[2] for point in node_coordinates],
 		color="tab:blue",
-		s=45,
-		depthshade=True,
+		s=14,
+		depthshade=False,
 		picker=True,
 		label="Nodes",
 	)
@@ -252,7 +252,6 @@ def plot_load_case(
 				(vector, node_id, load_type, components, component_values, magnitude, units)
 			)
 
-	element_lines = []
 	hover_label = axis.text(
 		0, 0, 0, "", visible=False,
 		bbox={"boxstyle": "round,pad=0.3", "fc": "white", "alpha": 0.9},
@@ -277,6 +276,11 @@ def plot_load_case(
 	def show_node_coordinates(event) -> None:
 		if event.inaxes is not axis:
 			hover_label.set_visible(False)
+			return
+		if event.button is not None:
+			if hover_label.get_visible():
+				hover_label.set_visible(False)
+				axis.figure.canvas.draw_idle()
 			return
 
 		for marker, connections, position in connection_markers:
@@ -372,9 +376,16 @@ def plot_load_case(
 			axis.figure.canvas.draw_idle()
 			return
 
-		for element_id, line, midpoint, force_text in element_lines:
-			contains, _ = line.contains(event)
-			if contains:
+		for collection, element_details in (
+			(shell_surface_collection, shell_hover_details),
+			(frame_line_collection, frame_hover_details),
+		):
+			if not collection.get_visible():
+				continue
+			contains, details = collection.contains(event)
+			indices = details.get("ind", [])
+			if contains and len(indices):
+				element_id, midpoint, force_text = element_details[indices[0]]
 				hover_label.set_text(f"Element {element_id}{force_text}")
 				hover_label.set_position((midpoint[0], midpoint[1]))
 				hover_label.set_3d_properties(midpoint[2], zdir="x")
@@ -419,8 +430,13 @@ def plot_load_case(
 	}
 	deformation_scale_label = f"{deformation_scale:.3g}x"
 	elements = load_case["elements"]
-	deformed_element_lines = []
-	deformed_shell_surfaces = []
+	shell_faces = []
+	deformed_shell_faces = []
+	shell_hover_details = []
+	frame_line_segments = []
+	deformed_frame_line_segments = []
+	frame_line_colors = []
+	frame_hover_details = []
 	for element_id, element in elements.items():
 		element_node_ids = [int(node_id) for node_id in element["nodes"]]
 		element_coordinates = [coordinates[node_id] for node_id in element_node_ids]
@@ -431,23 +447,7 @@ def plot_load_case(
 			else element_coordinates + [element_coordinates[0]]
 		)
 		if is_shell:
-			axis.add_collection3d(
-				Poly3DCollection(
-					[element_coordinates],
-					facecolors="lightskyblue",
-					edgecolors="tab:blue",
-					linewidths=0.8,
-					alpha=0.55,
-				)
-			)
-		line = axis.plot(
-			[point[0] for point in closed_coordinates],
-			[point[1] for point in closed_coordinates],
-			[point[2] for point in closed_coordinates],
-			color="tab:blue" if is_shell else "tab:gray",
-			linewidth=2,
-			picker=5,
-		)[0]
+			shell_faces.append(element_coordinates)
 		deformed_element_coordinates = [
 			deformed_coordinates[node_id] for node_id in element_node_ids
 		]
@@ -457,29 +457,7 @@ def plot_load_case(
 			else deformed_element_coordinates + [deformed_element_coordinates[0]]
 		)
 		if is_shell:
-			deformed_surface = Poly3DCollection(
-				[deformed_element_coordinates],
-				facecolors="tab:red",
-				edgecolors="tab:red",
-				linewidths=0.8,
-				alpha=0.35,
-				visible=False,
-			)
-			axis.add_collection3d(deformed_surface)
-			deformed_shell_surfaces.append(deformed_surface)
-		deformed_line = axis.plot(
-			[point[0] for point in deformed_closed_coordinates],
-			[point[1] for point in deformed_closed_coordinates],
-			[point[2] for point in deformed_closed_coordinates],
-			color="tab:red",
-			linestyle="--",
-			linewidth=2,
-			label=f"Deformed members ({deformation_scale_label})"
-			if not deformed_element_lines
-			else "_nolegend_",
-			visible=False,
-		)[0]
-		deformed_element_lines.append(deformed_line)
+			deformed_shell_faces.append(deformed_element_coordinates)
 
 		midpoint = [
 			sum(point[index] for point in element_coordinates)
@@ -505,11 +483,49 @@ def plot_load_case(
 					for value in element["section_resultants"][:8]
 				)
 			)
-		element_lines.append((element_id, line, midpoint, force_text))
-		#axis.text(
-		#	midpoint[0], midpoint[1], midpoint[2], f"e{element_id}",
-		#	color="tab:red", fontsize=8,
-		#)
+		hover_details = (element_id, midpoint, force_text)
+		if is_shell:
+			shell_hover_details.append(hover_details)
+		else:
+			frame_line_segments.append(closed_coordinates)
+			deformed_frame_line_segments.append(deformed_closed_coordinates)
+			frame_line_colors.append("tab:gray")
+			frame_hover_details.append(hover_details)
+
+	shell_surface_collection = Poly3DCollection(
+		shell_faces,
+		facecolors="lightskyblue",
+		edgecolors="tab:blue",
+		linewidths=0.45,
+		alpha=0.55,
+		picker=True,
+	)
+	axis.add_collection3d(shell_surface_collection)
+	deformed_shell_surface_collection = Poly3DCollection(
+		deformed_shell_faces,
+		facecolors="tab:red",
+		edgecolors="tab:red",
+		linewidths=0.45,
+		alpha=0.35,
+		visible=False,
+	)
+	axis.add_collection3d(deformed_shell_surface_collection)
+	frame_line_collection = Line3DCollection(
+		frame_line_segments,
+		colors=frame_line_colors,
+		linewidths=2,
+		picker=5,
+	)
+	axis.add_collection3d(frame_line_collection)
+	deformed_frame_line_collection = Line3DCollection(
+		deformed_frame_line_segments,
+		colors="tab:red",
+		linewidths=2,
+		linestyles="--",
+		picker=5,
+		visible=False,
+	)
+	axis.add_collection3d(deformed_frame_line_collection)
 
 	deformed_node_scatter = axis.scatter(
 		[deformed_coordinates[node_id][0] for node_id in node_ids],
@@ -568,10 +584,8 @@ def plot_load_case(
 		nonlocal deformed_shape_visible
 		deformed_shape_visible = visible
 		deformed_node_scatter.set_visible(visible and node_markers_visible)
-		for deformed_line in deformed_element_lines:
-			deformed_line.set_visible(visible)
-		for deformed_surface in deformed_shell_surfaces:
-			deformed_surface.set_visible(visible)
+		deformed_frame_line_collection.set_visible(visible)
+		deformed_shell_surface_collection.set_visible(visible)
 
 	def set_nodes_visible(visible: bool) -> None:
 		nonlocal node_markers_visible
