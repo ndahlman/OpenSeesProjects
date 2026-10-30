@@ -1,0 +1,1004 @@
+{
+    "cross_sections": {
+        "1": {
+            "cross_section_type": "Elastic",
+            "material_number": 1,
+            "section_number": 1,
+            "area": 0.02,
+            "Jxx": 1e-05,
+            "Iz": 0.0001,
+            "Iy": 0.0001
+        }
+    },
+    "materials": {
+        "1": {
+            "material_number": 1,
+            "E_modulus": 210000000000.0,
+            "G_modulus": 81000000000.0,
+            "density": 7850.0
+        }
+    },
+    "nodes": [
+        {
+            "node_number": 1,
+            "x_coordinate": 0.0,
+            "y_coordinate": -10.0,
+            "z_coordinate": 6.0
+        },
+        {
+            "node_number": 2,
+            "x_coordinate": 0.0,
+            "y_coordinate": -6.666666666666666,
+            "z_coordinate": 6.833333333333334
+        },
+        {
+            "node_number": 3,
+            "x_coordinate": 0.0,
+            "y_coordinate": -3.333333333333333,
+            "z_coordinate": 7.666666666666667
+        },
+        {
+            "node_number": 4,
+            "x_coordinate": 0.0,
+            "y_coordinate": 0.0,
+            "z_coordinate": 8.5
+        },
+        {
+            "node_number": 5,
+            "x_coordinate": 0.0,
+            "y_coordinate": 3.333333333333334,
+            "z_coordinate": 7.666666666666666
+        },
+        {
+            "node_number": 6,
+            "x_coordinate": 0.0,
+            "y_coordinate": 6.666666666666668,
+            "z_coordinate": 6.833333333333333
+        },
+        {
+            "node_number": 7,
+            "x_coordinate": 0.0,
+            "y_coordinate": 10.0,
+            "z_coordinate": 6.0
+        },
+        {
+            "node_number": 8,
+            "x_coordinate": 0.0,
+            "y_coordinate": -10.0,
+            "z_coordinate": 0.0
+        },
+        {
+            "node_number": 9,
+            "x_coordinate": 0.0,
+            "y_coordinate": 10.0,
+            "z_coordinate": 0.0
+        },
+        {
+            "node_number": 10,
+            "x_coordinate": 6.0,
+            "y_coordinate": -10.0,
+            "z_coordinate": 6.0
+        },
+        {
+            "node_number": 11,
+            "x_coordinate": 6.0,
+            "y_coordinate": -6.666666666666666,
+            "z_coordinate": 6.833333333333334
+        },
+        {
+            "node_number": 12,
+            "x_coordinate": 6.0,
+            "y_coordinate": -3.333333333333333,
+            "z_coordinate": 7.666666666666667
+        },
+        {
+            "node_number": 13,
+            "x_coordinate": 6.0,
+            "y_coordinate": 0.0,
+            "z_coordinate": 8.5
+        },
+        {
+            "node_number": 14,
+            "x_coordinate": 6.0,
+            "y_coordinate": 3.333333333333334,
+            "z_coordinate": 7.666666666666666
+        },
+        {
+            "node_number": 15,
+            "x_coordinate": 6.0,
+            "y_coordinate": 6.666666666666668,
+            "z_coordinate": 6.833333333333333
+        },
+        {
+            "node_number": 16,
+            "x_coordinate": 6.0,
+            "y_coordinate": 10.0,
+            "z_coordinate": 6.0
+        },
+        {
+            "node_number": 17,
+            "x_coordinate": 6.0,
+            "y_coordinate": -10.0,
+            "z_coordinate": 0.0
+        },
+        {
+            "node_number": 18,
+            "x_coordinate": 6.0,
+            "y_coordinate": 10.0,
+            "z_coordinate": 0.0
+        },
+        {
+            "node_number": 19,
+            "x_coordinate": 12.0,
+            "y_coordinate": -10.0,
+            "z_coordinate": 6.0
+        },
+        {
+            "node_number": 20,
+            "x_coordinate": 12.0,
+            "y_coordinate": -6.666666666666666,
+            "z_coordinate": 6.833333333333334
+        },
+        {
+            "node_number": 21,
+            "x_coordinate": 12.0,
+            "y_coordinate": -3.333333333333333,
+            "z_coordinate": 7.666666666666667
+        },
+        {
+            "node_number": 22,
+            "x_coordinate": 12.0,
+            "y_coordinate": 0.0,
+            "z_coordinate": 8.5
+        },
+        {
+            "node_number": 23,
+            "x_coordinate": 12.0,
+            "y_coordinate": 3.333333333333334,
+            "z_coordinate": 7.666666666666666
+        },
+        {
+            "node_number": 24,
+            "x_coordinate": 12.0,
+            "y_coordinate": 6.666666666666668,
+            "z_coordinate": 6.833333333333333
+        },
+        {
+            "node_number": 25,
+            "x_coordinate": 12.0,
+            "y_coordinate": 10.0,
+            "z_coordinate": 6.0
+        },
+        {
+            "node_number": 26,
+            "x_coordinate": 12.0,
+            "y_coordinate": -10.0,
+            "z_coordinate": 0.0
+        },
+        {
+            "node_number": 27,
+            "x_coordinate": 12.0,
+            "y_coordinate": 10.0,
+            "z_coordinate": 0.0
+        },
+        {
+            "node_number": 28,
+            "x_coordinate": 18.0,
+            "y_coordinate": -10.0,
+            "z_coordinate": 6.0
+        },
+        {
+            "node_number": 29,
+            "x_coordinate": 18.0,
+            "y_coordinate": -6.666666666666666,
+            "z_coordinate": 6.833333333333334
+        },
+        {
+            "node_number": 30,
+            "x_coordinate": 18.0,
+            "y_coordinate": -3.333333333333333,
+            "z_coordinate": 7.666666666666667
+        },
+        {
+            "node_number": 31,
+            "x_coordinate": 18.0,
+            "y_coordinate": 0.0,
+            "z_coordinate": 8.5
+        },
+        {
+            "node_number": 32,
+            "x_coordinate": 18.0,
+            "y_coordinate": 3.333333333333334,
+            "z_coordinate": 7.666666666666666
+        },
+        {
+            "node_number": 33,
+            "x_coordinate": 18.0,
+            "y_coordinate": 6.666666666666668,
+            "z_coordinate": 6.833333333333333
+        },
+        {
+            "node_number": 34,
+            "x_coordinate": 18.0,
+            "y_coordinate": 10.0,
+            "z_coordinate": 6.0
+        },
+        {
+            "node_number": 35,
+            "x_coordinate": 18.0,
+            "y_coordinate": -10.0,
+            "z_coordinate": 0.0
+        },
+        {
+            "node_number": 36,
+            "x_coordinate": 18.0,
+            "y_coordinate": 10.0,
+            "z_coordinate": 0.0
+        }
+    ],
+    "nodal_supports": [
+        {
+            "node_number": 8,
+            "ux": 1,
+            "uy": 1,
+            "uz": 1,
+            "rx": 1,
+            "ry": 1,
+            "rz": 1
+        },
+        {
+            "node_number": 9,
+            "ux": 1,
+            "uy": 1,
+            "uz": 1,
+            "rx": 1,
+            "ry": 1,
+            "rz": 1
+        },
+        {
+            "node_number": 17,
+            "ux": 1,
+            "uy": 1,
+            "uz": 1,
+            "rx": 1,
+            "ry": 1,
+            "rz": 1
+        },
+        {
+            "node_number": 18,
+            "ux": 1,
+            "uy": 1,
+            "uz": 1,
+            "rx": 1,
+            "ry": 1,
+            "rz": 1
+        },
+        {
+            "node_number": 26,
+            "ux": 1,
+            "uy": 1,
+            "uz": 1,
+            "rx": 1,
+            "ry": 1,
+            "rz": 1
+        },
+        {
+            "node_number": 27,
+            "ux": 1,
+            "uy": 1,
+            "uz": 1,
+            "rx": 1,
+            "ry": 1,
+            "rz": 1
+        },
+        {
+            "node_number": 35,
+            "ux": 1,
+            "uy": 1,
+            "uz": 1,
+            "rx": 1,
+            "ry": 1,
+            "rz": 1
+        },
+        {
+            "node_number": 36,
+            "ux": 1,
+            "uy": 1,
+            "uz": 1,
+            "rx": 1,
+            "ry": 1,
+            "rz": 1
+        }
+    ],
+    "frame_elements": [
+        {
+            "element_type": "elasticBeamColumn",
+            "geometric_transformation_type": "Linear",
+            "element_number": 1,
+            "start_node_number": 8,
+            "end_node_number": 1,
+            "cross_section_number": 1
+        },
+        {
+            "element_type": "elasticBeamColumn",
+            "geometric_transformation_type": "Linear",
+            "element_number": 2,
+            "start_node_number": 9,
+            "end_node_number": 7,
+            "cross_section_number": 1
+        },
+        {
+            "element_type": "elasticBeamColumn",
+            "geometric_transformation_type": "Linear",
+            "element_number": 3,
+            "start_node_number": 1,
+            "end_node_number": 2,
+            "cross_section_number": 1
+        },
+        {
+            "element_type": "elasticBeamColumn",
+            "geometric_transformation_type": "Linear",
+            "element_number": 4,
+            "start_node_number": 2,
+            "end_node_number": 3,
+            "cross_section_number": 1
+        },
+        {
+            "element_type": "elasticBeamColumn",
+            "geometric_transformation_type": "Linear",
+            "element_number": 5,
+            "start_node_number": 3,
+            "end_node_number": 4,
+            "cross_section_number": 1
+        },
+        {
+            "element_type": "elasticBeamColumn",
+            "geometric_transformation_type": "Linear",
+            "element_number": 6,
+            "start_node_number": 4,
+            "end_node_number": 5,
+            "cross_section_number": 1
+        },
+        {
+            "element_type": "elasticBeamColumn",
+            "geometric_transformation_type": "Linear",
+            "element_number": 7,
+            "start_node_number": 5,
+            "end_node_number": 6,
+            "cross_section_number": 1
+        },
+        {
+            "element_type": "elasticBeamColumn",
+            "geometric_transformation_type": "Linear",
+            "element_number": 8,
+            "start_node_number": 6,
+            "end_node_number": 7,
+            "cross_section_number": 1
+        },
+        {
+            "element_type": "elasticBeamColumn",
+            "geometric_transformation_type": "Linear",
+            "element_number": 9,
+            "start_node_number": 17,
+            "end_node_number": 10,
+            "cross_section_number": 1
+        },
+        {
+            "element_type": "elasticBeamColumn",
+            "geometric_transformation_type": "Linear",
+            "element_number": 10,
+            "start_node_number": 18,
+            "end_node_number": 16,
+            "cross_section_number": 1
+        },
+        {
+            "element_type": "elasticBeamColumn",
+            "geometric_transformation_type": "Linear",
+            "element_number": 11,
+            "start_node_number": 10,
+            "end_node_number": 11,
+            "cross_section_number": 1
+        },
+        {
+            "element_type": "elasticBeamColumn",
+            "geometric_transformation_type": "Linear",
+            "element_number": 12,
+            "start_node_number": 11,
+            "end_node_number": 12,
+            "cross_section_number": 1
+        },
+        {
+            "element_type": "elasticBeamColumn",
+            "geometric_transformation_type": "Linear",
+            "element_number": 13,
+            "start_node_number": 12,
+            "end_node_number": 13,
+            "cross_section_number": 1
+        },
+        {
+            "element_type": "elasticBeamColumn",
+            "geometric_transformation_type": "Linear",
+            "element_number": 14,
+            "start_node_number": 13,
+            "end_node_number": 14,
+            "cross_section_number": 1
+        },
+        {
+            "element_type": "elasticBeamColumn",
+            "geometric_transformation_type": "Linear",
+            "element_number": 15,
+            "start_node_number": 14,
+            "end_node_number": 15,
+            "cross_section_number": 1
+        },
+        {
+            "element_type": "elasticBeamColumn",
+            "geometric_transformation_type": "Linear",
+            "element_number": 16,
+            "start_node_number": 15,
+            "end_node_number": 16,
+            "cross_section_number": 1
+        },
+        {
+            "element_type": "elasticBeamColumn",
+            "geometric_transformation_type": "Linear",
+            "element_number": 17,
+            "start_node_number": 26,
+            "end_node_number": 19,
+            "cross_section_number": 1
+        },
+        {
+            "element_type": "elasticBeamColumn",
+            "geometric_transformation_type": "Linear",
+            "element_number": 18,
+            "start_node_number": 27,
+            "end_node_number": 25,
+            "cross_section_number": 1
+        },
+        {
+            "element_type": "elasticBeamColumn",
+            "geometric_transformation_type": "Linear",
+            "element_number": 19,
+            "start_node_number": 19,
+            "end_node_number": 20,
+            "cross_section_number": 1
+        },
+        {
+            "element_type": "elasticBeamColumn",
+            "geometric_transformation_type": "Linear",
+            "element_number": 20,
+            "start_node_number": 20,
+            "end_node_number": 21,
+            "cross_section_number": 1
+        },
+        {
+            "element_type": "elasticBeamColumn",
+            "geometric_transformation_type": "Linear",
+            "element_number": 21,
+            "start_node_number": 21,
+            "end_node_number": 22,
+            "cross_section_number": 1
+        },
+        {
+            "element_type": "elasticBeamColumn",
+            "geometric_transformation_type": "Linear",
+            "element_number": 22,
+            "start_node_number": 22,
+            "end_node_number": 23,
+            "cross_section_number": 1
+        },
+        {
+            "element_type": "elasticBeamColumn",
+            "geometric_transformation_type": "Linear",
+            "element_number": 23,
+            "start_node_number": 23,
+            "end_node_number": 24,
+            "cross_section_number": 1
+        },
+        {
+            "element_type": "elasticBeamColumn",
+            "geometric_transformation_type": "Linear",
+            "element_number": 24,
+            "start_node_number": 24,
+            "end_node_number": 25,
+            "cross_section_number": 1
+        },
+        {
+            "element_type": "elasticBeamColumn",
+            "geometric_transformation_type": "Linear",
+            "element_number": 25,
+            "start_node_number": 35,
+            "end_node_number": 28,
+            "cross_section_number": 1
+        },
+        {
+            "element_type": "elasticBeamColumn",
+            "geometric_transformation_type": "Linear",
+            "element_number": 26,
+            "start_node_number": 36,
+            "end_node_number": 34,
+            "cross_section_number": 1
+        },
+        {
+            "element_type": "elasticBeamColumn",
+            "geometric_transformation_type": "Linear",
+            "element_number": 27,
+            "start_node_number": 28,
+            "end_node_number": 29,
+            "cross_section_number": 1
+        },
+        {
+            "element_type": "elasticBeamColumn",
+            "geometric_transformation_type": "Linear",
+            "element_number": 28,
+            "start_node_number": 29,
+            "end_node_number": 30,
+            "cross_section_number": 1
+        },
+        {
+            "element_type": "elasticBeamColumn",
+            "geometric_transformation_type": "Linear",
+            "element_number": 29,
+            "start_node_number": 30,
+            "end_node_number": 31,
+            "cross_section_number": 1
+        },
+        {
+            "element_type": "elasticBeamColumn",
+            "geometric_transformation_type": "Linear",
+            "element_number": 30,
+            "start_node_number": 31,
+            "end_node_number": 32,
+            "cross_section_number": 1
+        },
+        {
+            "element_type": "elasticBeamColumn",
+            "geometric_transformation_type": "Linear",
+            "element_number": 31,
+            "start_node_number": 32,
+            "end_node_number": 33,
+            "cross_section_number": 1
+        },
+        {
+            "element_type": "elasticBeamColumn",
+            "geometric_transformation_type": "Linear",
+            "element_number": 32,
+            "start_node_number": 33,
+            "end_node_number": 34,
+            "cross_section_number": 1
+        },
+        {
+            "element_type": "elasticBeamColumn",
+            "geometric_transformation_type": "Linear",
+            "element_number": 33,
+            "start_node_number": 1,
+            "end_node_number": 10,
+            "cross_section_number": 1
+        },
+        {
+            "element_type": "elasticBeamColumn",
+            "geometric_transformation_type": "Linear",
+            "element_number": 34,
+            "start_node_number": 2,
+            "end_node_number": 11,
+            "cross_section_number": 1
+        },
+        {
+            "element_type": "elasticBeamColumn",
+            "geometric_transformation_type": "Linear",
+            "element_number": 35,
+            "start_node_number": 3,
+            "end_node_number": 12,
+            "cross_section_number": 1
+        },
+        {
+            "element_type": "elasticBeamColumn",
+            "geometric_transformation_type": "Linear",
+            "element_number": 36,
+            "start_node_number": 4,
+            "end_node_number": 13,
+            "cross_section_number": 1
+        },
+        {
+            "element_type": "elasticBeamColumn",
+            "geometric_transformation_type": "Linear",
+            "element_number": 37,
+            "start_node_number": 5,
+            "end_node_number": 14,
+            "cross_section_number": 1
+        },
+        {
+            "element_type": "elasticBeamColumn",
+            "geometric_transformation_type": "Linear",
+            "element_number": 38,
+            "start_node_number": 6,
+            "end_node_number": 15,
+            "cross_section_number": 1
+        },
+        {
+            "element_type": "elasticBeamColumn",
+            "geometric_transformation_type": "Linear",
+            "element_number": 39,
+            "start_node_number": 7,
+            "end_node_number": 16,
+            "cross_section_number": 1
+        },
+        {
+            "element_type": "elasticBeamColumn",
+            "geometric_transformation_type": "Linear",
+            "element_number": 40,
+            "start_node_number": 10,
+            "end_node_number": 19,
+            "cross_section_number": 1
+        },
+        {
+            "element_type": "elasticBeamColumn",
+            "geometric_transformation_type": "Linear",
+            "element_number": 41,
+            "start_node_number": 11,
+            "end_node_number": 20,
+            "cross_section_number": 1
+        },
+        {
+            "element_type": "elasticBeamColumn",
+            "geometric_transformation_type": "Linear",
+            "element_number": 42,
+            "start_node_number": 12,
+            "end_node_number": 21,
+            "cross_section_number": 1
+        },
+        {
+            "element_type": "elasticBeamColumn",
+            "geometric_transformation_type": "Linear",
+            "element_number": 43,
+            "start_node_number": 13,
+            "end_node_number": 22,
+            "cross_section_number": 1
+        },
+        {
+            "element_type": "elasticBeamColumn",
+            "geometric_transformation_type": "Linear",
+            "element_number": 44,
+            "start_node_number": 14,
+            "end_node_number": 23,
+            "cross_section_number": 1
+        },
+        {
+            "element_type": "elasticBeamColumn",
+            "geometric_transformation_type": "Linear",
+            "element_number": 45,
+            "start_node_number": 15,
+            "end_node_number": 24,
+            "cross_section_number": 1
+        },
+        {
+            "element_type": "elasticBeamColumn",
+            "geometric_transformation_type": "Linear",
+            "element_number": 46,
+            "start_node_number": 16,
+            "end_node_number": 25,
+            "cross_section_number": 1
+        },
+        {
+            "element_type": "elasticBeamColumn",
+            "geometric_transformation_type": "Linear",
+            "element_number": 47,
+            "start_node_number": 19,
+            "end_node_number": 28,
+            "cross_section_number": 1
+        },
+        {
+            "element_type": "elasticBeamColumn",
+            "geometric_transformation_type": "Linear",
+            "element_number": 48,
+            "start_node_number": 20,
+            "end_node_number": 29,
+            "cross_section_number": 1
+        },
+        {
+            "element_type": "elasticBeamColumn",
+            "geometric_transformation_type": "Linear",
+            "element_number": 49,
+            "start_node_number": 21,
+            "end_node_number": 30,
+            "cross_section_number": 1
+        },
+        {
+            "element_type": "elasticBeamColumn",
+            "geometric_transformation_type": "Linear",
+            "element_number": 50,
+            "start_node_number": 22,
+            "end_node_number": 31,
+            "cross_section_number": 1
+        },
+        {
+            "element_type": "elasticBeamColumn",
+            "geometric_transformation_type": "Linear",
+            "element_number": 51,
+            "start_node_number": 23,
+            "end_node_number": 32,
+            "cross_section_number": 1
+        },
+        {
+            "element_type": "elasticBeamColumn",
+            "geometric_transformation_type": "Linear",
+            "element_number": 52,
+            "start_node_number": 24,
+            "end_node_number": 33,
+            "cross_section_number": 1
+        },
+        {
+            "element_type": "elasticBeamColumn",
+            "geometric_transformation_type": "Linear",
+            "element_number": 53,
+            "start_node_number": 25,
+            "end_node_number": 34,
+            "cross_section_number": 1
+        }
+    ],
+    "connections": {
+        "presets": {},
+        "constraints": []
+    },
+    "load_cases": [
+        {
+            "load_case_number": 1,
+            "description": "Roof dead load",
+            "include_self_weight": true,
+            "nodal_loads": [
+                {
+                    "node_number": 1,
+                    "Fx": 0.0,
+                    "Fy": 0.0,
+                    "Fz": -7500.0,
+                    "Mx": 0.0,
+                    "My": 0.0,
+                    "Mz": 0.0
+                },
+                {
+                    "node_number": 2,
+                    "Fx": 0.0,
+                    "Fy": 0.0,
+                    "Fz": -15000.0,
+                    "Mx": 0.0,
+                    "My": 0.0,
+                    "Mz": 0.0
+                },
+                {
+                    "node_number": 3,
+                    "Fx": 0.0,
+                    "Fy": 0.0,
+                    "Fz": -15000.0,
+                    "Mx": 0.0,
+                    "My": 0.0,
+                    "Mz": 0.0
+                },
+                {
+                    "node_number": 4,
+                    "Fx": 0.0,
+                    "Fy": 0.0,
+                    "Fz": -15000.0,
+                    "Mx": 0.0,
+                    "My": 0.0,
+                    "Mz": 0.0
+                },
+                {
+                    "node_number": 5,
+                    "Fx": 0.0,
+                    "Fy": 0.0,
+                    "Fz": -15000.0,
+                    "Mx": 0.0,
+                    "My": 0.0,
+                    "Mz": 0.0
+                },
+                {
+                    "node_number": 6,
+                    "Fx": 0.0,
+                    "Fy": 0.0,
+                    "Fz": -15000.0,
+                    "Mx": 0.0,
+                    "My": 0.0,
+                    "Mz": 0.0
+                },
+                {
+                    "node_number": 7,
+                    "Fx": 0.0,
+                    "Fy": 0.0,
+                    "Fz": -7500.0,
+                    "Mx": 0.0,
+                    "My": 0.0,
+                    "Mz": 0.0
+                },
+                {
+                    "node_number": 10,
+                    "Fx": 0.0,
+                    "Fy": 0.0,
+                    "Fz": -15000.0,
+                    "Mx": 0.0,
+                    "My": 0.0,
+                    "Mz": 0.0
+                },
+                {
+                    "node_number": 11,
+                    "Fx": 0.0,
+                    "Fy": 0.0,
+                    "Fz": -30000.0,
+                    "Mx": 0.0,
+                    "My": 0.0,
+                    "Mz": 0.0
+                },
+                {
+                    "node_number": 12,
+                    "Fx": 0.0,
+                    "Fy": 0.0,
+                    "Fz": -30000.0,
+                    "Mx": 0.0,
+                    "My": 0.0,
+                    "Mz": 0.0
+                },
+                {
+                    "node_number": 13,
+                    "Fx": 0.0,
+                    "Fy": 0.0,
+                    "Fz": -30000.0,
+                    "Mx": 0.0,
+                    "My": 0.0,
+                    "Mz": 0.0
+                },
+                {
+                    "node_number": 14,
+                    "Fx": 0.0,
+                    "Fy": 0.0,
+                    "Fz": -30000.0,
+                    "Mx": 0.0,
+                    "My": 0.0,
+                    "Mz": 0.0
+                },
+                {
+                    "node_number": 15,
+                    "Fx": 0.0,
+                    "Fy": 0.0,
+                    "Fz": -30000.0,
+                    "Mx": 0.0,
+                    "My": 0.0,
+                    "Mz": 0.0
+                },
+                {
+                    "node_number": 16,
+                    "Fx": 0.0,
+                    "Fy": 0.0,
+                    "Fz": -15000.0,
+                    "Mx": 0.0,
+                    "My": 0.0,
+                    "Mz": 0.0
+                },
+                {
+                    "node_number": 19,
+                    "Fx": 0.0,
+                    "Fy": 0.0,
+                    "Fz": -15000.0,
+                    "Mx": 0.0,
+                    "My": 0.0,
+                    "Mz": 0.0
+                },
+                {
+                    "node_number": 20,
+                    "Fx": 0.0,
+                    "Fy": 0.0,
+                    "Fz": -30000.0,
+                    "Mx": 0.0,
+                    "My": 0.0,
+                    "Mz": 0.0
+                },
+                {
+                    "node_number": 21,
+                    "Fx": 0.0,
+                    "Fy": 0.0,
+                    "Fz": -30000.0,
+                    "Mx": 0.0,
+                    "My": 0.0,
+                    "Mz": 0.0
+                },
+                {
+                    "node_number": 22,
+                    "Fx": 0.0,
+                    "Fy": 0.0,
+                    "Fz": -30000.0,
+                    "Mx": 0.0,
+                    "My": 0.0,
+                    "Mz": 0.0
+                },
+                {
+                    "node_number": 23,
+                    "Fx": 0.0,
+                    "Fy": 0.0,
+                    "Fz": -30000.0,
+                    "Mx": 0.0,
+                    "My": 0.0,
+                    "Mz": 0.0
+                },
+                {
+                    "node_number": 24,
+                    "Fx": 0.0,
+                    "Fy": 0.0,
+                    "Fz": -30000.0,
+                    "Mx": 0.0,
+                    "My": 0.0,
+                    "Mz": 0.0
+                },
+                {
+                    "node_number": 25,
+                    "Fx": 0.0,
+                    "Fy": 0.0,
+                    "Fz": -15000.0,
+                    "Mx": 0.0,
+                    "My": 0.0,
+                    "Mz": 0.0
+                },
+                {
+                    "node_number": 28,
+                    "Fx": 0.0,
+                    "Fy": 0.0,
+                    "Fz": -7500.0,
+                    "Mx": 0.0,
+                    "My": 0.0,
+                    "Mz": 0.0
+                },
+                {
+                    "node_number": 29,
+                    "Fx": 0.0,
+                    "Fy": 0.0,
+                    "Fz": -15000.0,
+                    "Mx": 0.0,
+                    "My": 0.0,
+                    "Mz": 0.0
+                },
+                {
+                    "node_number": 30,
+                    "Fx": 0.0,
+                    "Fy": 0.0,
+                    "Fz": -15000.0,
+                    "Mx": 0.0,
+                    "My": 0.0,
+                    "Mz": 0.0
+                },
+                {
+                    "node_number": 31,
+                    "Fx": 0.0,
+                    "Fy": 0.0,
+                    "Fz": -15000.0,
+                    "Mx": 0.0,
+                    "My": 0.0,
+                    "Mz": 0.0
+                },
+                {
+                    "node_number": 32,
+                    "Fx": 0.0,
+                    "Fy": 0.0,
+                    "Fz": -15000.0,
+                    "Mx": 0.0,
+                    "My": 0.0,
+                    "Mz": 0.0
+                },
+                {
+                    "node_number": 33,
+                    "Fx": 0.0,
+                    "Fy": 0.0,
+                    "Fz": -15000.0,
+                    "Mx": 0.0,
+                    "My": 0.0,
+                    "Mz": 0.0
+                },
+                {
+                    "node_number": 34,
+                    "Fx": 0.0,
+                    "Fy": 0.0,
+                    "Fz": -7500.0,
+                    "Mx": 0.0,
+                    "My": 0.0,
+                    "Mz": 0.0
+                }
+            ]
+        }
+    ]
+}
