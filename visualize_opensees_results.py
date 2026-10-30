@@ -1,4 +1,4 @@
-"""Visualize OpenSees nodes and frame elements from a results JSON file."""
+"""Visualize OpenSees nodes, frame members, and shell meshes from results."""
 
 import argparse
 import json
@@ -420,23 +420,33 @@ def plot_load_case(
 	elements = load_case["elements"]
 	deformed_element_lines = []
 	for element_id, element in elements.items():
-		start_node, end_node = element["nodes"]
-		start = coordinates[int(start_node)]
-		end = coordinates[int(end_node)]
+		element_node_ids = [int(node_id) for node_id in element["nodes"]]
+		element_coordinates = [coordinates[node_id] for node_id in element_node_ids]
+		closed_coordinates = (
+			element_coordinates
+			if len(element_coordinates) == 2
+			else element_coordinates + [element_coordinates[0]]
+		)
 		line = axis.plot(
-			[start[0], end[0]],
-			[start[1], end[1]],
-			[start[2], end[2]],
+			[point[0] for point in closed_coordinates],
+			[point[1] for point in closed_coordinates],
+			[point[2] for point in closed_coordinates],
 			color="tab:gray",
 			linewidth=2,
 			picker=5,
 		)[0]
-		deformed_start = deformed_coordinates[int(start_node)]
-		deformed_end = deformed_coordinates[int(end_node)]
+		deformed_element_coordinates = [
+			deformed_coordinates[node_id] for node_id in element_node_ids
+		]
+		deformed_closed_coordinates = (
+			deformed_element_coordinates
+			if len(deformed_element_coordinates) == 2
+			else deformed_element_coordinates + [deformed_element_coordinates[0]]
+		)
 		deformed_line = axis.plot(
-			[deformed_start[0], deformed_end[0]],
-			[deformed_start[1], deformed_end[1]],
-			[deformed_start[2], deformed_end[2]],
+			[point[0] for point in deformed_closed_coordinates],
+			[point[1] for point in deformed_closed_coordinates],
+			[point[2] for point in deformed_closed_coordinates],
 			color="tab:red",
 			linestyle="--",
 			linewidth=2,
@@ -447,13 +457,29 @@ def plot_load_case(
 		)[0]
 		deformed_element_lines.append(deformed_line)
 
-		midpoint = [(start[index] + end[index]) / 2 for index in range(3)]
-		representative_forces = representative_element_forces(element.get("forces", []))
+		midpoint = [
+			sum(point[index] for point in element_coordinates)
+			/ len(element_coordinates)
+			for index in range(3)
+		]
+		representative_forces = (
+			representative_element_forces(element.get("forces", []))
+			if len(element_node_ids) == 2
+			else None
+		)
 		force_text = ""
 		if representative_forces is not None:
 			force_text = "\nInternal forces: " + ", ".join(
 				f"{name}={value:.6g}"
 				for name, value in representative_forces.items()
+			)
+		elif element.get("section_resultants"):
+			force_text = (
+				"\nShell section resultants at integration points: "
+				+ ", ".join(
+					f"{value:.6g}"
+					for value in element["section_resultants"][:8]
+				)
 			)
 		element_lines.append((element_id, line, midpoint, force_text))
 		#axis.text(

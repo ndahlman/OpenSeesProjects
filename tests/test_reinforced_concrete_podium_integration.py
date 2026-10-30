@@ -1,0 +1,100 @@
+import json
+import math
+
+import matplotlib
+
+matplotlib.use("Agg", force=True)
+
+import matplotlib.pyplot as plt
+from mpl_toolkits.mplot3d.axes3d import Axes3D
+
+from analysis_openseespy import run_opensees_locally
+from reinforced_concrete_podium_example import create_podium_input
+from shell_elements import ReinforcedConcreteShellMaterial
+from visualize_opensees_results import visualize_results
+
+
+def test_reinforced_concrete_shell_material_homogenizes_reinforcement():
+	material = ReinforcedConcreteShellMaterial.from_input(
+		{
+			"concrete_grade": "C30/37",
+			"reinforcement": {
+				"steel_E_modulus": 200e9,
+				"ratio_x": 0.002,
+				"ratio_y": 0.004,
+			},
+		}
+	)
+	concrete_modulus = 22e9 * ((30 + 8) / 10) ** 0.3
+	average_reinforcement_ratio = (0.002 + 0.004) / 2
+
+	assert math.isclose(material.concrete_E_modulus, concrete_modulus)
+	assert math.isclose(
+		material.effective_E_modulus,
+		(1 - average_reinforcement_ratio) * concrete_modulus
+		+ average_reinforcement_ratio * 200e9,
+	)
+	assert material.effective_E_modulus > material.concrete_E_modulus
+
+
+def test_podium_shell_frame_analysis_and_visualization(tmp_path, monkeypatch):
+	input_path = tmp_path / "podium_input.json"
+	output_path = tmp_path / "podium_output.json"
+
+	model = create_podium_input(input_path)
+	run_opensees_locally(str(input_path), str(output_path))
+	results = json.loads(output_path.read_text(encoding="utf-8"))
+
+	assert set(results) == {"Dead load", "Live load"}
+	assert len(model["shell_elements"]) >= 8
+	assert len(model["frame_elements"]) >= 12
+	assert {section["material_number"] for section in model["cross_sections"].values()} == {
+		1,
+		2,
+	}
+
+	expected_element_ids = {
+		str(element["element_number"])
+		for element in model["frame_elements"] + model["shell_elements"]
+	}
+	for case_results in results.values():
+		assert set(case_results["elements"]) == expected_element_ids
+		assert any(
+			abs(component) > 0
+			for node in case_results["nodes"].values()
+			for component in node["displacement"][:3]
+		)
+		for node in case_results["nodes"].values():
+			assert all(
+				math.isfinite(value)
+				for values in (node["displacement"], node["reaction"])
+				for value in values
+			)
+		for element in case_results["elements"].values():
+			assert element["nodes"]
+			assert all(math.isfinite(force) for force in element["forces"])
+		for shell in model["shell_elements"]:
+			shell_results = case_results["elements"][str(shell["element_number"])]
+			assert shell_results["element_type"] == "ShellMITC4"
+			assert len(shell_results["forces"]) == 24
+			assert len(shell_results["section_resultants"]) == 32
+			assert all(
+				math.isfinite(resultant)
+				for resultant in shell_results["section_resultants"]
+			)
+
+	shown_figures = []
+	monkeypatch.setattr(plt, "show", lambda: shown_figures.append(plt.gcf()))
+	visualize_results(output_path, input_path)
+
+	assert len(shown_figures) == 1
+	figure = shown_figures[0]
+	try:
+		axes = [axis for axis in figure.axes if isinstance(axis, Axes3D)]
+		assert len(axes) == 2
+		for axis in axes:
+			assert axis.get_title() in results
+			assert len(axis.lines) >= 2 * len(expected_element_ids)
+			figure.canvas.draw()
+	finally:
+		plt.close(figure)

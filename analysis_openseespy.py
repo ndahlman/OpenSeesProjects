@@ -8,6 +8,12 @@ from typing import List
 import openseespy.opensees as ops
 import time
 
+from shell_elements import (
+    create_opensees_frame_loads,
+    create_opensees_shell_elements,
+    create_opensees_shell_loads,
+)
+
 
 logger = logging.getLogger(__name__)
 
@@ -166,7 +172,7 @@ def create_opensees_connections_from_input_json(opensees_locally_input_dict):
 def create_opensees_frame_elemnts_from_input_json(opensees_locally_input_dict):
     create_geomTransf(opensees_locally_input_dict)
 
-    for element in opensees_locally_input_dict["frame_elements"]:
+    for element in opensees_locally_input_dict.get("frame_elements", []):
         cross_section = opensees_locally_input_dict["cross_sections"][
             str(element["cross_section_number"])
         ]
@@ -196,7 +202,7 @@ def create_opensees_frame_elemnts_from_input_json(opensees_locally_input_dict):
 
 def create_geomTransf(opensees_locally_input_dict) -> None:
     """Creates geometric transformations for frame elements. Matching element number"""
-    for element in opensees_locally_input_dict["frame_elements"]:
+    for element in opensees_locally_input_dict.get("frame_elements", []):
         end_node_number = element["end_node_number"]
         start_node_number = element["start_node_number"]
         end_node = next(
@@ -270,7 +276,7 @@ def cross_product(vector1: List[float], vector2: List[float]) -> List[float]:
 
 def create_self_weight_elements(opensees_locally_input_dict):
     gravity_constant = -9.81  # m/s^2
-    for element in opensees_locally_input_dict["frame_elements"]:
+    for element in opensees_locally_input_dict.get("frame_elements", []):
         start_node_number = element["start_node_number"]
         end_node_number = element["end_node_number"]
 
@@ -309,6 +315,20 @@ def create_self_weight_elements(opensees_locally_input_dict):
         )
         ops.load(
             end_node_number, 0.0, 0.0, total_self_weight_element / 2, 0.0, 0.0, 0.0
+        )
+
+    shell_materials = opensees_locally_input_dict.get("shell_materials", {})
+    for element in opensees_locally_input_dict.get("shell_elements", []):
+        material = shell_materials[str(element["material_number"])]
+        thickness = element.get("thickness", material.get("thickness"))
+        if not isinstance(thickness, (int, float)) or thickness <= 0:
+            raise ValueError(
+                f"Shell element {element['element_number']} requires a positive "
+                "thickness for self-weight."
+            )
+        pressure = -9.81 * material.get("density", 2500.0) * thickness
+        create_opensees_shell_loads(
+            [{"element_number": element["element_number"], "pressure": pressure}]
         )
 
 
@@ -353,6 +373,7 @@ def run_opensees_locally(input_json_path: str, output_json_path: str):
         create_opensees_frame_elemnts_from_input_json(
             opensees_locally_input_dict
         )
+        create_opensees_shell_elements(opensees_locally_input_dict)
 
         # Create loads ---------------------------------------------------------------
 
@@ -365,6 +386,8 @@ def run_opensees_locally(input_json_path: str, output_json_path: str):
             create_self_weight_elements(opensees_locally_input_dict)
 
         create_opensees_nodal_loads_from_input_json(load_case["nodal_loads"])
+        create_opensees_frame_loads(load_case.get("frame_loads", []))
+        create_opensees_shell_loads(load_case.get("shell_loads", []))
 
         # Run analysis ---------------------------------------------------------------
 
@@ -416,13 +439,26 @@ def run_opensees_locally(input_json_path: str, output_json_path: str):
 
         element_tags = ops.getEleTags()
         element_results = {}
+        shell_element_tags = {
+            element["element_number"]
+            for element in opensees_locally_input_dict.get("shell_elements", [])
+        }
         for element in element_tags:
-            element_forces = ops.eleResponse(element, 'localForce')
+            is_shell = element in shell_element_tags
+            element_forces = ops.eleResponse(
+                element, "forces" if is_shell else "localForce"
+            )
             element_nodes = ops.eleNodes(element)
-            element_results[element] = {
+            result = {
                 "forces": round_list(element_forces, 2),
                 "nodes": element_nodes,
+                "element_type": "ShellMITC4" if is_shell else "frame",
             }
+            if is_shell:
+                result["section_resultants"] = round_list(
+                    ops.eleResponse(element, "stresses"), 2
+                )
+            element_results[element] = result
 
         results_dict = {
             "nodes": node_results,
