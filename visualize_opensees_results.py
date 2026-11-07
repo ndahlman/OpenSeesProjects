@@ -152,8 +152,7 @@ def plot_load_case(
 					else "_nolegend_"
 				),
 			)[0]
-			midpoint = tuple((start[index] + end[index]) / 2 for index in range(3))
-			connection_markers.append((line, [connection], midpoint))
+			connection_markers.append((line, [connection]))
 			continue
 		constraints_by_coordinate.setdefault(
 			tuple(start), []
@@ -177,7 +176,7 @@ def plot_load_case(
 				else "_nolegend_"
 			),
 		)
-		connection_markers.append((marker, connections, coordinate))
+		connection_markers.append((marker, connections))
 
 	labeled_conditions = set()
 	support_markers = []
@@ -330,12 +329,37 @@ def plot_load_case(
 		)
 		vector.set_picker(5)
 		vector.set_gid(f"shell-pressure-{element_id}")
-		shell_load_vectors.append((vector, element_id, pressure, center))
+		shell_load_vectors.append((vector, element_id, pressure))
 
-	hover_label = axis.text(
-		0, 0, 0, "", visible=False,
-		bbox={"boxstyle": "round,pad=0.3", "fc": "white", "alpha": 0.9},
+	hover_label = axis.annotate(
+		"",
+		xy=(0, 0),
+		xycoords="figure pixels",
+		xytext=(12, 12),
+		textcoords="offset points",
+		visible=False,
+		annotation_clip=False,
+		clip_on=False,
+		zorder=10000,
+		bbox={
+			"boxstyle": "round,pad=0.3",
+			"fc": "white",
+			"ec": "0.25",
+			"alpha": 0.98,
+		},
 	)
+
+	def set_hover_text(text: str, event) -> None:
+		right_side = event.x > axis.bbox.x0 + axis.bbox.width * 0.65
+		upper_side = event.y > axis.bbox.y0 + axis.bbox.height * 0.65
+		hover_label.set_text(text)
+		hover_label.xy = (event.x, event.y)
+		hover_label.set_position(
+			(-12 if right_side else 12, -12 if upper_side else 12)
+		)
+		hover_label.set_horizontalalignment("right" if right_side else "left")
+		hover_label.set_verticalalignment("top" if upper_side else "bottom")
+		hover_label.set_visible(True)
 
 	def node_motion_text(node_id: int) -> str:
 		displacement = nodes[str(node_id)].get("displacement", [])
@@ -363,7 +387,7 @@ def plot_load_case(
 				axis.figure.canvas.draw_idle()
 			return
 
-		for marker, connections, position in connection_markers:
+		for marker, connections in connection_markers:
 			if not marker.get_visible():
 				continue
 			contains, _ = marker.contains(event)
@@ -375,10 +399,9 @@ def plot_load_case(
 				f"{', '.join(connection.get('dofs', [])) or 'no DOFs'}"
 				for connection in connections
 			)
-			hover_label.set_text(f"Equal-DOF connection\n{connection_text}")
-			hover_label.set_position((position[0], position[1]))
-			hover_label.set_3d_properties(position[2], zdir="x")
-			hover_label.set_visible(True)
+			set_hover_text(
+				f"Equal-DOF connection\n{connection_text}", event
+			)
 			axis.figure.canvas.draw_idle()
 			return
 
@@ -389,35 +412,30 @@ def plot_load_case(
 			if not contains:
 				continue
 
-			x_coordinate, y_coordinate, z_coordinate = coordinates[node_id]
 			component_text = ", ".join(
 				f"{name}={value:.6g}"
 				for name, value in zip(components, values)
 			)
-			hover_label.set_text(
+			set_hover_text(
 				f"Node {node_id} {load_type.lower()} load\n"
-				f"Magnitude: {magnitude:.6g} {units}\n{component_text}"
+				f"Magnitude: {magnitude:.6g} {units}\n{component_text}",
+				event,
 			)
-			hover_label.set_position((x_coordinate, y_coordinate))
-			hover_label.set_3d_properties(z_coordinate, zdir="x")
-			hover_label.set_visible(True)
 			axis.figure.canvas.draw_idle()
 			return
 
-		for vector, element_id, pressure, position in shell_load_vectors:
+		for vector, element_id, pressure in shell_load_vectors:
 			if not vector.get_visible():
 				continue
 			contains, _ = vector.contains(event)
 			if not contains:
 				continue
 
-			hover_label.set_text(
+			set_hover_text(
 				f"Shell element {element_id} pressure load\n"
-				f"Pressure: {pressure:.6g} N/m^2"
+				f"Pressure: {pressure:.6g} N/m^2",
+				event,
 			)
-			hover_label.set_position((position[0], position[1]))
-			hover_label.set_3d_properties(position[2], zdir="x")
-			hover_label.set_visible(True)
 			axis.figure.canvas.draw_idle()
 			return
 
@@ -437,15 +455,13 @@ def plot_load_case(
 					f"\nReaction moment (N m): Mx={reaction[3]:.6g}, "
 					f"My={reaction[4]:.6g}, Mz={reaction[5]:.6g}"
 				)
-			hover_label.set_text(
+			set_hover_text(
 				f"Node {node_id} support\n"
 				f"x={x_coordinate:.6g}, y={y_coordinate:.6g}, z={z_coordinate:.6g}"
 				f"{node_motion}"
-				f"{reaction_text}"
+				f"{reaction_text}",
+				event,
 			)
-			hover_label.set_position((x_coordinate, y_coordinate))
-			hover_label.set_3d_properties(z_coordinate, zdir="x")
-			hover_label.set_visible(True)
 			axis.figure.canvas.draw_idle()
 			return
 
@@ -462,14 +478,12 @@ def plot_load_case(
 				if len(coincident_ids) > 1
 				else f"Node {node_id}"
 			)
-			hover_label.set_text(
+			set_hover_text(
 				f"{node_label}\n"
 				f"x={x_coordinate:.6g}, y={y_coordinate:.6g}, z={z_coordinate:.6g}"
-				f"{node_motion_text(node_id)}"
+				f"{node_motion_text(node_id)}",
+				event,
 			)
-			hover_label.set_position((x_coordinate, y_coordinate))
-			hover_label.set_3d_properties(z_coordinate, zdir="x")
-			hover_label.set_visible(True)
 			axis.figure.canvas.draw_idle()
 			return
 
@@ -482,11 +496,10 @@ def plot_load_case(
 			contains, details = collection.contains(event)
 			indices = details.get("ind", [])
 			if contains and len(indices):
-				element_id, midpoint, force_text = element_details[indices[0]]
-				hover_label.set_text(f"Element {element_id}{force_text}")
-				hover_label.set_position((midpoint[0], midpoint[1]))
-				hover_label.set_3d_properties(midpoint[2], zdir="x")
-				hover_label.set_visible(True)
+				element_id, _, force_text = element_details[indices[0]]
+				set_hover_text(
+					f"Element {element_id}{force_text}", event
+				)
 				axis.figure.canvas.draw_idle()
 				return
 
