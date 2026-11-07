@@ -124,6 +124,19 @@ def test_podium_shell_frame_analysis_and_visualization(tmp_path, monkeypatch):
 		assert len(axes) == 2
 		for axis in axes:
 			assert axis.get_title() in results
+			expected_shell_loads = next(
+				load_case["shell_loads"]
+				for load_case in model["load_cases"]
+				if load_case["description"] == axis.get_title()
+			)
+			shell_pressure_arrows = [
+				collection
+				for collection in axis.collections
+				if collection.get_gid()
+				and collection.get_gid().startswith("shell-pressure-")
+			]
+			assert len(shell_pressure_arrows) == len(expected_shell_loads)
+			assert all(arrow.get_visible() for arrow in shell_pressure_arrows)
 			shell_surfaces = [
 				collection
 				for collection in axis.collections

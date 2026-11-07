@@ -52,6 +52,17 @@ def load_nodal_loads(path: Path | None, load_case_name: str) -> list[dict]:
 	return []
 
 
+def load_shell_loads(path: Path | None, load_case_name: str) -> list[dict]:
+	if path is None:
+		return []
+
+	input_data = load_results(path)
+	for load_case in input_data.get("load_cases", []):
+		if load_case.get("description") == load_case_name:
+			return load_case.get("shell_loads", [])
+	return []
+
+
 def load_connection_constraints(path: Path | None) -> list[dict]:
 	if path is None:
 		return []
@@ -86,6 +97,7 @@ def plot_load_case(
 	support_conditions: dict[int, tuple[str, ...]],
 	nodal_loads: list[dict] | None = None,
 	connection_constraints: list[dict] | None = None,
+	shell_loads: list[dict] | None = None,
 ) -> tuple[
 	Callable[[bool], None],
 	Callable[[bool], None],
@@ -252,6 +264,74 @@ def plot_load_case(
 				(vector, node_id, load_type, components, component_values, magnitude, units)
 			)
 
+	shell_load_vectors = []
+	max_shell_pressure = max(
+		(abs(load["pressure"]) for load in shell_loads or []),
+		default=0,
+	)
+	for load in shell_loads or []:
+		element_id = str(load["element_number"])
+		element = load_case["elements"].get(element_id)
+		if element is None:
+			continue
+
+		element_node_ids = [int(node_id) for node_id in element["nodes"]]
+		if len(element_node_ids) < 3:
+			continue
+		points = [coordinates[node_id] for node_id in element_node_ids]
+		edge_1 = [
+			points[1][index] - points[0][index] for index in range(3)
+		]
+		edge_2 = [
+			points[2][index] - points[0][index] for index in range(3)
+		]
+		normal = [
+			edge_1[1] * edge_2[2] - edge_1[2] * edge_2[1],
+			edge_1[2] * edge_2[0] - edge_1[0] * edge_2[2],
+			edge_1[0] * edge_2[1] - edge_1[1] * edge_2[0],
+		]
+		normal_magnitude = math.sqrt(sum(component ** 2 for component in normal))
+		if normal_magnitude == 0:
+			raise ValueError(f"Shell element {element_id} has a degenerate surface.")
+
+		pressure = load["pressure"]
+		if pressure == 0:
+			continue
+		unit_normal = [component / normal_magnitude for component in normal]
+		pressure_sign = 1 if pressure > 0 else -1
+		direction = [component * pressure_sign for component in unit_normal]
+		center = [
+			sum(point[index] for point in points) / len(points)
+			for index in range(3)
+		]
+		edge_lengths = [
+			math.dist(points[index], points[(index + 1) % len(points)])
+			for index in range(len(points))
+		]
+		vector_length = (
+			0.5 * min(edge_lengths) * abs(pressure) / max_shell_pressure
+		)
+		arrow_origin = [
+			center[index] + unit_normal[index] * vector_length * 0.04
+			for index in range(3)
+		]
+		vector = axis.quiver(
+			*arrow_origin,
+			*direction,
+			length=vector_length,
+			arrow_length_ratio=0.25,
+			color="tab:green",
+			linewidth=1.5,
+			label=(
+				"Shell pressure"
+				if not shell_load_vectors
+				else "_nolegend_"
+			),
+		)
+		vector.set_picker(5)
+		vector.set_gid(f"shell-pressure-{element_id}")
+		shell_load_vectors.append((vector, element_id, pressure, center))
+
 	hover_label = axis.text(
 		0, 0, 0, "", visible=False,
 		bbox={"boxstyle": "round,pad=0.3", "fc": "white", "alpha": 0.9},
@@ -320,6 +400,23 @@ def plot_load_case(
 			)
 			hover_label.set_position((x_coordinate, y_coordinate))
 			hover_label.set_3d_properties(z_coordinate, zdir="x")
+			hover_label.set_visible(True)
+			axis.figure.canvas.draw_idle()
+			return
+
+		for vector, element_id, pressure, position in shell_load_vectors:
+			if not vector.get_visible():
+				continue
+			contains, _ = vector.contains(event)
+			if not contains:
+				continue
+
+			hover_label.set_text(
+				f"Shell element {element_id} pressure load\n"
+				f"Pressure: {pressure:.6g} N/m^2"
+			)
+			hover_label.set_position((position[0], position[1]))
+			hover_label.set_3d_properties(position[2], zdir="x")
 			hover_label.set_visible(True)
 			axis.figure.canvas.draw_idle()
 			return
@@ -596,6 +693,8 @@ def plot_load_case(
 	def set_loads_visible(visible: bool) -> None:
 		for vector, *_ in load_vectors:
 			vector.set_visible(visible)
+		for vector, *_ in shell_load_vectors:
+			vector.set_visible(visible)
 		if not visible:
 			hover_label.set_visible(False)
 
@@ -646,6 +745,7 @@ def visualize_results(path: Path, input_path: Path | None = None) -> None:
 			support_conditions,
 			load_nodal_loads(input_path, load_case_name),
 			connection_constraints,
+			load_shell_loads(input_path, load_case_name),
 		)
 		set_deformed_visibility.append(set_deformed_visible)
 		set_loads_visibility.append(set_loads_visible)
